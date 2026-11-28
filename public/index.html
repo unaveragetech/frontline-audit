@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontline Audit</title>
+<style>
+:root { --bg: #0f1115; --panel: #161a21; --panel2: #1c2129; --line: #2a313c; --text: #d9dee7; --dim: #8b95a5; --accent: #c8f135; --blue: #5aa7ff; --red: #ff5a5a; --warn: #ffb02e; --ok: #7fe36a; --mono: ui-monospace, SFMono-Regular, Consolas, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; overflow: hidden; }
+button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; }
+button { cursor: pointer; } button:hover { border-color: #4a5566; } button.on { background: #2c3a12; border-color: var(--accent); color: var(--accent); }
+input[type=search] { width: 180px; }
+#app { display: grid; grid-template-columns: minmax(0, 1fr) 480px; grid-template-rows: 42px minmax(0, 1fr); height: 100vh; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--panel); white-space: nowrap; overflow: hidden; }
+header h1 { font-size: 14px; margin: 0; letter-spacing: .04em; } header h1 b { color: var(--accent); }
+#status { color: var(--dim); overflow: hidden; text-overflow: ellipsis; } .badge { padding: 1px 7px; border-radius: 10px; font-size: 11px; border: 1px solid var(--line); } .badge.ok { color: var(--ok); border-color: #355f2a; } .badge.bad { color: var(--red); border-color: #6a2a2a; }
+#main { display: grid; grid-template-rows: minmax(0, 1fr) 64px 38px minmax(160px, 36%); min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+#mapwrap { position: relative; min-height: 0; overflow: hidden; background: #0b0d10; } #map { width: 100%; height: 100%; display: block; cursor: crosshair; }
+#hover { position: absolute; pointer-events: none; background: #000c; border: 1px solid var(--line); padding: 3px 7px; border-radius: 4px; font-size: 12px; display: none; }
+#legend { position: absolute; left: 8px; top: 8px; background: #000a; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--dim); }
+#tl { width: 100%; height: 64px; display: block; background: var(--panel); border-top: 1px solid var(--line); cursor: pointer; }
+#transport { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--panel); border-top: 1px solid var(--line); white-space: nowrap; overflow-x: auto; }
+#clock { font-family: var(--mono); min-width: 190px; } .sep { width: 1px; height: 20px; background: var(--line); }
+#feedwrap { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--line); }
+#feedbar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 5px 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#feedbar .chip { font-size: 11px; padding: 1px 7px; border-radius: 10px; }
+#feed { overflow-y: auto; position: relative; font-family: var(--mono); font-size: 12px; } #feedIn { position: relative; }
+.row { position: absolute; left: 0; right: 0; height: 20px; line-height: 20px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-bottom: 1px solid #ffffff06; }
+.row:hover { background: #ffffff0a; } .row.sel { background: #2c3a12; } .row.future { opacity: .35; } .row .tk { color: var(--dim); display: inline-block; width: 92px; } .row .k { display: inline-block; width: 78px; color: var(--warn); }
+.s0 { color: var(--blue); } .s1 { color: var(--red); } .dim { color: var(--dim); } .mono { font-family: var(--mono); }
+aside { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; background: var(--panel); }
+#tabs { display: flex; gap: 2px; padding: 6px 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; } #tabs button { border-radius: 5px 5px 0 0; border-bottom: none; }
+#pane { overflow: auto; padding: 10px 12px 40px; }
+h3 { margin: 12px 0 6px; font-size: 13px; color: var(--accent); } h3:first-child { margin-top: 0; } h4 { margin: 10px 0 4px; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+table.kv { border-collapse: collapse; width: 100%; } table.kv td { padding: 2px 6px; border-bottom: 1px solid #ffffff08; vertical-align: top; } table.kv td:first-child { color: var(--dim); width: 38%; }
+a.link, .link { color: var(--blue); cursor: pointer; text-decoration: none; } a.link:hover { text-decoration: underline; }
+pre { white-space: pre-wrap; word-break: break-word; background: #0b0d10; border: 1px solid var(--line); border-radius: 5px; padding: 8px; font-size: 11.5px; max-height: 420px; overflow: auto; }
+.tree { font-family: var(--mono); font-size: 12px; } .tree details { margin-left: 12px; } .tree summary { cursor: pointer; list-style: none; } .tree summary::before { content: '▸ '; color: var(--dim); } .tree details[open] > summary::before { content: '▾ '; }
+.tree .leaf { margin-left: 24px; } .tree .key { color: #b7c2d2; } .tree .num { color: #9fd3ff; } .tree .str { color: #ffd59a; } .tree .ref { color: var(--accent); } .tree .bool { color: #ff9ad5; }
+.chain { border-left: 2px solid var(--line); margin-left: 4px; padding-left: 8px; } .chain div { padding: 2px 0; }
+.ctree { font-family: var(--mono); font-size: 12px; } .ctree .n { padding: 1px 0; white-space: nowrap; } .ctree .kids { margin-left: 14px; border-left: 1px dashed var(--line); padding-left: 6px; }
+.bar { height: 6px; background: #ffffff12; border-radius: 3px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--ok); }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 8px 0; background: var(--panel2); }
+.pill { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; background: #ffffff10; margin: 1px 2px; }
+.empty { color: var(--dim); padding: 20px 0; text-align: center; }
+#picker { position: fixed; inset: 0; background: #000b; display: none; align-items: center; justify-content: center; z-index: 10; } #picker > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; width: min(640px, 92vw); max-height: 80vh; overflow: auto; }
+#picker .r { display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 5px; cursor: pointer; } #picker .r:hover { background: #ffffff0c; }
+@media (max-width: 1100px) {
+  html, body { overflow: auto; }
+  #app { grid-template-columns: 1fr; grid-template-rows: 42px auto auto; height: auto; }
+  #main { grid-template-rows: 60vh 64px auto 50vh; border-right: none; }
+  aside { min-height: 70vh; border-top: 1px solid var(--line); }
+  #status { display: none; }
+}
+#about { margin-left: auto; color: var(--dim); text-decoration: none; } #about:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>FRONTLINE <b>AUDIT</b></h1>
+    <button id="open">Recordings…</button>
+    <span id="recname" class="mono"></span>
+    <span id="replayBadge" class="badge">no recording</span>
+    <span id="status"></span>
+    <a id="about" href="https://github.com/unaveragetech/frontline-audit" target="_blank" rel="noopener">About ↗</a>
+  </header>
+  <section id="main">
+    <div id="mapwrap"><canvas id="map"></canvas><div id="legend">wheel to zoom · drag to pan · click a soldier · <b class="s0">Azure</b> / <b class="s1">Crimson</b></div><div id="hover"></div></div>
+    <canvas id="tl" title="Timeline: deaths per second (bars), inputs from the language models (gold ticks), orders (grey ticks). Click to seek."></canvas>
+    <div id="transport">
+      <button id="back10" title="Back 10 s">⏮</button><button id="back1" title="Back one tick (,)">◀ tick</button><button id="play" title="Play / pause (space)">▶ Play</button><button id="fwd1" title="Forward one tick (.)">tick ▶</button><button id="fwd10" title="Forward 10 s">⏭</button>
+      <select id="speed" title="Playback speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option><option value="32">32×</option></select>
+      <span class="sep"></span><span id="clock">—</span><span class="sep"></span>
+      <button id="trails" class="on" title="Shot tracers and blasts">Tracers</button><button id="labels" title="Names on the map">Names</button><button id="causeOverlay" class="on" title="Draw the selected event's causal chain on the map">Chain on map</button>
+    </div>
+    <div id="feedwrap">
+      <div id="feedbar">
+        <button id="follow" class="on" title="Show only what has happened by the playhead, and keep the latest in view">Follow playhead</button>
+        <button id="mine" title="Only events involving the selected soldier or squad">Selected only</button>
+        <input id="q" type="search" placeholder="Filter text…">
+        <span id="chips"></span>
+        <span id="count" class="dim"></span>
+      </div>
+      <div id="feed"><div id="feedIn"></div></div>
+    </div>
+  </section>
+  <aside>
+    <div id="tabs"></div>
+    <div id="pane"></div>
+  </aside>
+</div>
+<div id="picker"><div><h3>Recordings</h3><p class="dim small" id="recdir"></p><div id="reclist"></div></div></div>
+<noscript><p style="padding:20px">Frontline Audit replays a war in your browser and needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

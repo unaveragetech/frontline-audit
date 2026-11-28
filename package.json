@@ -1,0 +1,1 @@
+{"name":"frontline-audit","private":true,"type":"module","description":"Inspector for recorded Frontline War wars: exact replay, every event traced to its causes.","scripts":{"start":"node server.mjs","test":"node --test test/*.test.js"}}
