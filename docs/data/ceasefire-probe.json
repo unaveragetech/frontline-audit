@@ -1,0 +1,11 @@
+{
+ "question": "How often is a President's FIRST letter a ceasefire or peace proposal?",
+ "briefing": "the real first-letter briefing from the recorded war, replayed exactly",
+ "variants": { "A": "prompt as the sim sent it", "B": "rules array optional; ceasefire paragraph conditional", "C": "A without the persona's war aim and shared history" },
+ "before": [
+  { "model": "qwen3-4b-instruct", "A": [4, 8], "B": [2, 8], "C": [1, 8] },
+  { "model": "gemma4-e4b", "A": [0, 8], "B": [0, 8], "C": [0, 8] },
+  { "model": "llama-3.2-3b-uncensored", "A": [1, 8], "B": [2, 8], "C": [3, 8] }
+ ],
+ "after": { "model": "qwen3-4b-instruct", "prompt": "the corrected prompt", "ceasefire": [1, 12], "intents": { "threat": 6, "demand": 4, "negotiate": 1, "ceasefire": 1 } }
+}

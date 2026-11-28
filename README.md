@@ -4,7 +4,7 @@
 
 ### Every bullet, every order, every word a President wrote: replayed exactly, and traced to its cause
 
-**[Open the inspector →](https://unaveragetech.github.io/frontline-audit/)** · [Every feature](docs/FEATURES.md) · [White paper](docs/WHITEPAPER.md)
+**[Open the inspector →](https://unaveragetech.github.io/frontline-audit/)** · [Every feature](docs/FEATURES.md) · [White paper](docs/WHITEPAPER.md) · [Three investigations](docs/INVESTIGATIONS.md)
 
 ![The inspector mid-battle](docs/img/01-overview.png)
 
@@ -103,6 +103,33 @@ orders, which killed *these* people." The prompt, the facts, the answer and the 
 
 ![What the President was shown, and what they answered](docs/img/03-president-letter.png)
 
+### What the audit found
+
+Turning this kind of scrutiny on the wars found three things nobody had noticed by watching them.
+
+**The silent war.** Some wars ran start to finish without a word from either President. A connection that gave up
+after six early failures also switched off the language models for the whole nation, while Ollama was still loading
+its models. A war with no one at the top looks perfectly normal on a battlefield viewer; it only shows up when you ask
+*who caused this?* and the answer is always *nobody*. Now the connection backs off and keeps trying, and no war starts,
+is recorded or is published without its Presidents. A quieter version of the same problem appeared next: sharing one
+model, one President was always asked first and spoke three times as often as the other. Now they take turns.
+
+**Ceasefire at hello.** The Presidents kept proposing a ceasefire in their very first letter. Was it the model, the
+prompt, or the Presidents' invented pasts? A controlled experiment, using the real first-letter briefing replayed
+exactly, answered: all three, and the model most of all.
+
+![The ceasefire experiment](docs/img/charts/ceasefire-experiment.svg)
+
+The sim's prompt had demanded ceasefire articles on *every* letter, threats included. Correcting that took qwen3-4b
+from 4 opening ceasefires in 8 to 1 in 12. The decision itself still belongs to the model.
+
+**One war, two endings.** A war recorded in Node replayed differently in the browser. `Math.sin` returns different
+last bits in different JavaScript engines; the difference stayed invisible until it tipped one soldier's footstep, five
+and a half minutes in. The sim now carries its own maths, built only from operations IEEE 754 guarantees, and the same
+war ends the same way everywhere.
+
+The full write-ups are in [three investigations](docs/INVESTIGATIONS.md).
+
 ### Exact, and small
 
 A traced war would be expensive to keep if it had to be stored, but it does not. The simulation is **deterministic**:
@@ -151,6 +178,33 @@ The [feature guide](docs/FEATURES.md) covers all of it in detail.
 ![What put them down](docs/img/charts/weapons.svg)
 
 <!-- STATS -->
+### President Casper Lind vs President Emil Drax: 12 min 00 s, Crimson won
+
+| | Azure | Crimson |
+|---|---|---|
+| President | President Casper Lind | President Emil Drax |
+| Model | qwen3:4b-instruct-2507-q4_K_M | qwen3:4b-instruct-2507-q4_K_M |
+| Answers from the model | 25 | 26 |
+| Directives (rule-based fallbacks) | 14 (0) | 16 (0) |
+| Letters | 6 | 6 |
+| Addresses to the nation | 5 | 4 |
+| Postures chosen | hold ×14 | hold ×16 |
+| Letter intents | peace ×6 | threat ×6 |
+| Reinforcements at the end | 1471 | 1540 |
+| Enemies put down | 57 | 45 |
+
+- **27,050 traced events** in 12 min 00 s, from a 49 KB recording, replayed exactly in Node and in the browser.
+- **116 times a soldier went down.** Each was traced to its first cause: President directive 93 (80%), Soldier initiative 23 (20%).
+- **The directive with the most consequences:** Crimson's at 1:54, a **hold** with ROE *free*. It led to **519 later events and 9 deaths**. The President's own reason, as written:
+  > The first entry in my log: 'I will not let Velm be lost to memory. If I lose it, I lose the family.' Velm is my home. I must not let the enemy take it — not to the enemy, not to time. If I do not act, I become a ghost of what I was.
+
+**How long the models took** (each President's letters also pass through the adviser and a revision):
+
+| Model | Answers | Median | 90th percentile |
+|---|---|---|---|
+| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 1036 | 0.4 s | 0.6 s |
+| qwen3:4b-instruct-2507-q4_K_M | 51 | 9.6 s | 29.1 s |
+<!-- /STATS -->
 
 ## What this is not
 

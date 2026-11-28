@@ -2,7 +2,7 @@
 
 This guide covers everything the inspector does and how each part works underneath. If you want the argument for why it
 exists, read the [README](../README.md). If you want the full technical account of the simulation and the method, read
-the [white paper](WHITEPAPER.md).
+the [white paper](WHITEPAPER.md). For what building it uncovered, read [three investigations](INVESTIGATIONS.md).
 
 - [1. The idea in one paragraph](#1-the-idea-in-one-paragraph)
 - [2. Opening a war](#2-opening-a-war)
@@ -65,7 +65,7 @@ A top-down view of the battlefield, drawn from the replay.
 | Layer | What it shows |
 |---|---|
 | Terrain | Heights shaded and lit from one side; water in blue |
-| Cover | Every piece of cover from the opening state |
+| Cover | Every piece of cover from the opening state; once destroyed it fades to an orange outline at the tick it fell |
 | Towns | Each settlement's extent and name |
 | Front lines | Each sector's contact line (dashed, lime), moving as the fight moves |
 | Objectives | Yellow squares |
@@ -376,8 +376,8 @@ In Frontline War:
 ## 20. Limits
 
 - **Frames:** the map shows positions every 3 ticks and interpolates between them. Anything traced is tick-exact.
-- **Cover:** the map draws cover as it stood at the start. Pieces wrecked later appear in the feed as `wrecked`
-  events, not on the map.
+- **Cover built during the war:** the map draws the opening cover, fading each piece as it is destroyed. Cover built
+  later (sandbags, blockhouses) appears in the feed and the full state, not on the map.
 - **Going backwards in Full state:** when the target tick is behind every parked replay, the replay starts again from
   the beginning, which takes a moment in long wars.
 - **Roots:** causes the sim does not see, such as a soldier's own split-second choice to fire, are roots. The trace

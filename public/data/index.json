@@ -1,0 +1,131 @@
+{
+ "published": "2026-11-28T23:31:17.397Z",
+ "current": {
+  "id": "2026-11-28-23-18-45_showcase4",
+  "file": "2026-11-28-23-18-45_showcase4.fwrec.gz",
+  "sim": "53853c869675",
+  "title": "President Casper Lind vs President Emil Drax",
+  "recorded": "2026-11-28T23:18:45.390Z",
+  "duration": "12 min 00 s",
+  "seconds": 720,
+  "winner": 1,
+  "winnerText": "Crimson won",
+  "tickets": [
+   1471,
+   1540
+  ],
+  "kills": [
+   57,
+   45
+  ],
+  "presidents": [
+   {
+    "name": "President Casper Lind",
+    "nation": "Azure Federation",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+   },
+   {
+    "name": "President Emil Drax",
+    "nation": "Crimson Republic",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+   }
+  ],
+  "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+  "squads": 8,
+  "seed": "showcase4",
+  "theme": null,
+  "inputs": 13317,
+  "letters": 12,
+  "directives": 30,
+  "advice": 1036,
+  "bytes": 49736
+ },
+ "archive": [
+  {
+   "id": "2026-11-28-22-56-24_showcase3",
+   "file": "2026-11-28-22-56-24_showcase3.fwrec.gz",
+   "sim": "002c03f89bc8",
+   "title": "President Elias Ward vs President Viktor Sarin",
+   "recorded": "2026-11-28T22:56:24.689Z",
+   "duration": "12 min 00 s",
+   "seconds": 720,
+   "winner": 0,
+   "winnerText": "Azure won",
+   "tickets": [
+    1708,
+    1683
+   ],
+   "kills": [
+    76,
+    87
+   ],
+   "presidents": [
+    {
+     "name": "President Elias Ward",
+     "nation": "Azure Federation",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    },
+    {
+     "name": "President Viktor Sarin",
+     "nation": "Crimson Republic",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+   ],
+   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "squads": 8,
+   "seed": "showcase3",
+   "theme": null,
+   "inputs": 13422,
+   "letters": 17,
+   "directives": 22,
+   "advice": 1157,
+   "bytes": 46784
+  },
+  {
+   "id": "2026-11-28-22-41-01_showcase2",
+   "file": "2026-11-28-22-41-01_showcase2.fwrec.gz",
+   "sim": "e2e05eba4e17",
+   "title": "President Marlowe Dain vs President Kaspar Dune",
+   "recorded": "2026-11-28T22:41:01.642Z",
+   "duration": "12 min 00 s",
+   "seconds": 720,
+   "winner": 0,
+   "winnerText": "Azure won",
+   "tickets": [
+    1699,
+    1409
+   ],
+   "kills": [
+    56,
+    75
+   ],
+   "presidents": [
+    {
+     "name": "President Marlowe Dain",
+     "nation": "Azure Federation",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    },
+    {
+     "name": "President Kaspar Dune",
+     "nation": "Crimson Republic",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+   ],
+   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "squads": 8,
+   "seed": "showcase2",
+   "theme": null,
+   "inputs": 13398,
+   "letters": 14,
+   "directives": 27,
+   "advice": 934,
+   "bytes": 43926
+  }
+ ]
+}

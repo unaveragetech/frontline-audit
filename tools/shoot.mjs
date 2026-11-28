@@ -18,39 +18,39 @@ for (let k = 0; k < 40 && !ws; k++) { await sleep(250); try { const list = await
 if (!ws) { console.error('Could not reach the browser.'); proc.kill(); process.exit(1); }
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
 const cdp = (method, params = {}) => new Promise((r) => { const id = nextId++; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
-const run = async (js) => { const r = await cdp('Runtime.evaluate', { expression: `(async () => { ${js} })()`, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'script failed'); return r.result?.result?.value; };
+// Helpers available to the scene scripts.
+const H = `const A = window.__audit, desc = (i) => { let n = 0, kills = 0; const st = [...(A.kids.get(i) || [])]; while (st.length) { const j = st.pop(); n++; if (A.K(j) === 'kill') kills++; st.push(...(A.kids.get(j) || [])); } return { n, kills }; }, depth = (i) => { let n = 0; for (let j = A.Pa(i); j; j = A.Pa(j)) n++; return n; }; const click = (sel) => document.querySelector(sel)?.click();`;
+const run = async (js) => { const r = await cdp('Runtime.evaluate', { expression: `(async () => { ${H} ${js} })()`, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'script failed'); return r.result?.result?.value; };
 const size = (w, h, mobile = false) => cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
 const go = async (q) => { await cdp('Page.navigate', { url: `${BASE}/${q}` }); await sleep(1500); };
 const ready = (minTick = 0) => run(`for (let k = 0; k < 600; k++) { const s = document.querySelector('#replayBadge')?.textContent || ''; if (/exact|diverged|differently/.test(s) && (window.__audit?.frames.length || 0) * 3 >= ${minTick}) return s; await new Promise((r) => setTimeout(r, 500)); } return 'timeout';`);
 const shot = async (name) => { await sleep(700); const r = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, `${name}.png`), Buffer.from(r.result.data, 'base64')); console.log(`  ${name}.png`); };
 await cdp('Page.enable'); await cdp('Runtime.enable');
 
-// Helpers available to the scene scripts.
-const H = `const A = window.__audit, desc = (i) => { let n = 0, kills = 0; const st = [...(A.kids.get(i) || [])]; while (st.length) { const j = st.pop(); n++; if (A.K(j) === 'kill') kills++; st.push(...(A.kids.get(j) || [])); } return { n, kills }; }, depth = (i) => { let n = 0; for (let j = A.Pa(i); j; j = A.Pa(j)) n++; return n; }; const click = (sel) => document.querySelector(sel)?.click();`;
 await size(1600, 1000);
 await go(''); const badge = await ready(); console.log(`replay: ${badge}`);
 const mid = await run(`return Math.floor(window.__audit.frames.at(-1).tick * 0.55);`);
 
 // 1. The whole inspector, mid-battle.
-await run(`${H} A.seek(${mid}); click('[data-tab="inspect"]');`); await shot('01-overview');
+await run(`A.seek(${mid}); click('[data-tab="inspect"]');`); await shot('01-overview');
 // 2. A death traced back to the President, chain drawn on the map.
-await run(`${H} let best = 0, bd = 0; for (let i = 1; i <= A.E.kind.length; i++) if (A.K(i) === 'kill') { const d = depth(i); if (d > bd) { bd = d; best = i; } } A.selectEvent(best);`); await shot('02-causal-chain');
+await run(`let best = 0, bd = 0; for (let i = 1; i <= A.E.kind.length; i++) if (A.K(i) === 'kill') { const d = depth(i); if (d > bd) { bd = d; best = i; } } A.selectEvent(best);`); await shot('02-causal-chain');
 // 3. A President's letter: the prompt and what came back.
-await run(`${H} const x = [...A.extra.values()].find((e) => e.type === 'answer' && e.mod === 'nation' && e.payload?.kind === 'pres_letter' && !e.payload?.mock) || [...A.extra.values()].find((e) => e.type === 'answer' && e.mod === 'nation'); A.selectEvent(x.id); document.querySelector('#pane').scrollTop = 0;`); await shot('03-president-letter');
+await run(`const x = [...A.extra.values()].find((e) => e.type === 'answer' && e.mod === 'nation' && e.payload?.kind === 'pres_letter' && !e.payload?.mock) || [...A.extra.values()].find((e) => e.type === 'answer' && e.mod === 'nation'); A.selectEvent(x.id); document.querySelector('#pane').scrollTop = 0;`); await shot('03-president-letter');
 await run(`document.querySelector('#pane').scrollTop = 900;`); await shot('04-president-prompt');
 // 4. The directive with the most consequences, effects tree open.
-await run(`${H} let best = null, bn = -1; for (const e of A.extra.values()) if (e.type === 'answer' && e.mod === 'nation' && e.payload?.kind === 'pres_directive') { const d = desc(e.id); if (d.n > bn) { bn = d.n; best = e; } } if (best) { A.selectEvent(best.id); await new Promise((r) => setTimeout(r, 300)); document.querySelectorAll('[data-expand]').forEach((a, k) => { if (k < 3) a.click(); }); }`); await shot('05-directive-effects');
+await run(`let best = null, bn = -1; for (const e of A.extra.values()) if (e.type === 'answer' && e.mod === 'nation' && e.payload?.kind === 'pres_directive') { const d = desc(e.id); if (d.n > bn) { bn = d.n; best = e; } } if (best) { A.selectEvent(best.id); await new Promise((r) => setTimeout(r, 300)); document.querySelectorAll('[data-expand]').forEach((a, k) => { if (k < 3) a.click(); }); } document.querySelector('#pane').scrollTop = 0;`); await shot('05-directive-effects');
 // 5. Presidents tab.
 await run(`click('[data-tab="pres"]');`); await shot('06-presidents');
 // 6. A soldier, with every field and their mind.
-await run(`${H} let best = 0, bk = -1; const f = A.frames.at(-1); for (const u of A.meta.soldiers) { let k = 0; for (let i = 1; i <= A.E.kind.length; i++) if (A.K(i) === 'kill' && A.D(i)[1] === u.id) k++; if (k > bk) { bk = k; best = u.id; } } A.seek(${mid}); A.select({ type: 'soldier', id: best }); await new Promise((r) => setTimeout(r, 300)); click('[data-probe="soldier"]'); for (let k = 0; k < 120 && !document.querySelector('#pane').innerText.includes('Exact state'); k++) await new Promise((r) => setTimeout(r, 500)); document.querySelectorAll('#pane details summary').forEach((s) => { if (/^mind/.test(s.textContent)) s.click(); });`); await shot('07-soldier');
+await run(`const kc = new Map(); for (let i = 1; i <= A.E.kind.length; i++) if (A.K(i) === 'kill' && A.T(i) <= ${mid}) kc.set(A.D(i)[1], (kc.get(A.D(i)[1]) || 0) + 1); const f0 = A.frames.find((q) => q.tick >= ${mid}); let best = 0, bk = -1; for (const [id, k] of kc) if (id >= 0 && k > bk && f0.pos[id * 2] >= 0) { bk = k; best = id; } A.seek(${mid}); A.select({ type: 'soldier', id: best }); await new Promise((r) => setTimeout(r, 300)); click('[data-probe="soldier"]'); for (let k = 0; k < 120 && !document.querySelector('#pane').innerText.includes('Exact state'); k++) await new Promise((r) => setTimeout(r, 500)); const m = [...document.querySelectorAll('#pane details > summary')].find((x) => /^mind/.test(x.textContent)); if (m) { m.click(); await new Promise((r) => setTimeout(r, 300)); const mem = [...m.parentElement.querySelectorAll('summary')].find((x) => /^memories/.test(x.textContent)); mem?.click(); m.scrollIntoView({ block: 'start' }); }`); await shot('07-soldier');
 // 7. The complete raw state.
 await run(`click('[data-tab="state"]'); await new Promise((r) => setTimeout(r, 200)); click('[data-probe="all"]'); for (let k = 0; k < 120 && !document.querySelector('#pane').innerText.includes('Exact state'); k++) await new Promise((r) => setTimeout(r, 500)); const s = [...document.querySelectorAll('#pane details > summary')].find((x) => /^nation/.test(x.textContent)); s?.click();`); await shot('08-full-state');
 // 8. The feed narrowed to the AI and the Presidents.
-await run(`${H} A.select(null); ['death', 'orders', 'log', 'sim'].forEach((c) => click('[data-cat="' + c + '"]')); A.seek(${mid}); click('[data-tab="snap"]');`); await shot('09-feed-ai');
+await run(`A.select(null); ['death', 'orders', 'log', 'sim'].forEach((c) => click('[data-cat="' + c + '"]')); A.seek(${mid}); click('[data-tab="snap"]');`); await shot('09-feed-ai');
 await run(`['death', 'orders', 'log', 'sim'].forEach((c) => document.querySelector('[data-cat="' + c + '"]')?.click());`);
 // 9. Zoomed into the fight with names and tracers.
-await run(`${H} const f = A.frames.find((q) => q.tick >= ${mid}); let sx = 0, sy = 0, n = 0; for (let i = 0; i < A.meta.soldiers.length; i++) { const x = f.pos[i * 2]; if (x >= 0) { sx += x / 20; sy += f.pos[i * 2 + 1] / 20; n++; } } click('#labels'); const cv = document.querySelector('#map'), r = cv.getBoundingClientRect(); for (let k = 0; k < 6; k++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -200, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true })); click('[data-tab="inspect"]');`); await shot('10-map-zoom');
+await run(`const f = A.frames.find((q) => q.tick >= ${mid}); let sx = 0, sy = 0, n = 0; for (let i = 0; i < A.meta.soldiers.length; i++) { const x = f.pos[i * 2]; if (x >= 0) { sx += x / 20; sy += f.pos[i * 2 + 1] / 20; n++; } } click('#labels'); const cv = document.querySelector('#map'), r = cv.getBoundingClientRect(); for (let k = 0; k < 6; k++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -200, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true })); click('[data-tab="inspect"]');`); await shot('10-map-zoom');
 // 10. The war list and archive.
 await run(`document.querySelector('#open').click();`); await shot('11-archive');
 // 11. On a phone.

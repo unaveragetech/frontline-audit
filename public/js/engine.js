@@ -72,7 +72,7 @@ async function index(id) {
   post({ type: 'meta', id, entry: mods.entry, rec: { ...rec, ops: undefined, config: { ...rec.config, campaign: rec.config.campaign ? { roster: '(in recording)', memory: (rec.config.campaign.memory || []).length } : null } }, ops: rec.ops.length,
     SW, names: { actions: mods.battle.ACTIONS || [], weapons: mods.battle.WEAPON_NAMES || [], ranks: mods.battle.RANKS || [], poses: Object.keys(mods.battle.POSE || {}) }, L: b.L, W: b.W, HS: b.HS, HW: b.HW, heights: b.heights, water: b.waterLevel, theme: b.theme,
     soldiers: b.soldiers.map((u) => ({ id: u.id, name: u.name, side: u.side, squad: u.squad.id, squadName: u.squad.name, role: u.role, slot: u.slot, aim: Math.round(u.aim), composure: Math.round(u.composure), decision: Math.round(u.decision), speed: Math.round(u.speed), rank: u.rank, wars: u.wars || 0 })),
-    squads: sq, trucks: nt, cover: b.cover.map((o) => [Math.round(o[0] * 10) / 10, Math.round(o[1] * 10) / 10, o[2], o[3], o[4], o[5]]), objectives: b.objectives.map((o) => ({ name: o.name, kind: o.kind, x: o.x, y: o.y })),
+    squads: sq, trucks: nt, cover: b.cover.map((o) => [Math.round(o[0] * 10) / 10, Math.round(o[1] * 10) / 10, o[2], o[3], o[4], o[5], o[7] ?? -1]), objectives: b.objectives.map((o) => ({ name: o.name, kind: o.kind, x: o.x, y: o.y })),
     settlements: b.nation ? b.nation.settlements.map((s) => ({ name: s.name, x: s.x, y: s.y, R: s.R, side: s.side })) : [], presidents: b.nation ? b.nation.P.map((p) => ({ name: p.name, nation: p.nation, persona: p.persona, identity: p.identity })) : [] });
   const endTick = rec.result?.tick ?? Infinity; let frames = [], snaps = [], lastFlush = performance.now();
   const flush = (done = false) => {

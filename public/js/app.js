@@ -10,7 +10,7 @@ const params = new URLSearchParams(location.search);
 // ---- State
 let SW = 4, recId = params.get('war') || params.get('rec') || '', meta = null, TPS = 30, endTick = 0, indexedTo = 0, indexing = false, mismatches = 0, verified = null;
 const frames = [], snaps = [], extra = new Map(), byKind = new Map(); let kinds = [];
-const E = { kind: [], parent: [], tick: [], data: [] }, kids = new Map();
+const E = { kind: [], parent: [], tick: [], data: [] }, kids = new Map(), wreckedAt = new Map(); // piece id -> tick it was destroyed
 let cur = 0, playing = false, speed = 1, lastT = 0;
 let sel = null /* {type:'soldier'|'squad', id} */, selEv = 0, tab = 'inspect', probeOut = null, probing = null;
 const ui = { trails: true, labels: false, causeOverlay: true, follow: true, mine: false, q: '', cats: new Set(['death', 'orders', 'log', 'ai', 'sim']) };
@@ -22,7 +22,7 @@ const engine = () => { try { return new Worker('js/engine.js', { type: 'module' 
 function open(id) {
   recId = id; deepLink(); loadIndex().then((idx) => { const w = [idx?.current, ...(idx?.archive || [])].find((x) => x?.id === id); $('#recname').textContent = w ? `${w.title || id}${w.id === idx.current?.id ? '' : ' (archive)'}` : id; }); $('#picker').style.display = 'none';
   eng?.terminate(); prb?.terminate(); eng = engine(); prb = engine(); prb.onmessage = onProbe;
-  frames.length = snaps.length = 0; extra.clear(); byKind.clear(); kids.clear(); for (const k in E) E[k].length = 0; meta = null; cur = 0; sel = null; selEv = 0; probeOut = null; verified = null; mismatches = 0; indexing = true;
+  frames.length = snaps.length = 0; extra.clear(); wreckedAt.clear(); byKind.clear(); kids.clear(); for (const k in E) E[k].length = 0; meta = null; cur = 0; sel = null; selEv = 0; probeOut = null; verified = null; mismatches = 0; indexing = true;
   eng.onmessage = onEngine; eng.postMessage({ type: 'index', id }); status('Loading the recording and the sim source it was made with…'); render();
 }
 function onEngine({ data: m }) {
@@ -30,7 +30,7 @@ function onEngine({ data: m }) {
   if (m.type === 'meta') { meta = m; SW = m.SW || 4; TPS = m.rec.result?.t ? m.rec.result.tick / m.rec.result.t : 30; endTick = m.rec.result?.tick || 0; buildTerrain(); fit(); renderTabs(); render(); return; }
   if (m.type === 'chunk') {
     kinds = m.kinds; for (const f of m.frames) frames.push(f); for (const s of m.snaps) snaps.push(s);
-    const base = E.kind.length; for (let i = 0; i < m.events.kind.length; i++) { E.kind.push(m.events.kind[i]); const p = m.events.parent[i]; E.parent.push(p); E.tick.push(m.events.tick[i]); E.data.push(m.events.data[i]); const id = base + i + 1; if (p) { let a = kids.get(p); if (!a) kids.set(p, (a = [])); a.push(id); } const kn = kinds[m.events.kind[i]]; byKind.set(kn, (byKind.get(kn) || 0) + 1); }
+    const base = E.kind.length; for (let i = 0; i < m.events.kind.length; i++) { E.kind.push(m.events.kind[i]); const p = m.events.parent[i]; E.parent.push(p); E.tick.push(m.events.tick[i]); E.data.push(m.events.data[i]); const id = base + i + 1; if (p) { let a = kids.get(p); if (!a) kids.set(p, (a = [])); a.push(id); } const kn = kinds[m.events.kind[i]]; byKind.set(kn, (byKind.get(kn) || 0) + 1); if (kn === 'wrecked' && !wreckedAt.has(m.events.data[i][0])) wreckedAt.set(m.events.data[i][0], m.events.tick[i]); }
     for (const x of m.extra) extra.set(x.id, { ...extra.get(x.id), ...x });
     indexedTo = m.tick; mismatches = m.mismatches; if (m.endTick && m.endTick !== Infinity) endTick = m.endTick; else endTick = Math.max(endTick, m.tick);
     if (m.done) { indexing = false; const R = meta.rec.result, F = m.final; verified = !!(R && F && mismatches === 0 && F.tick === R.tick && F.winner === R.winner && F.tickets.join() === R.tickets.join() && F.kills.join() === R.kills.join()); meta.final = F; }
@@ -83,7 +83,7 @@ function text(i) {
     case 'say': return `<span class="${d[1] === 'blue' ? 's0' : d[1] === 'red' ? 's1' : ''}">${esc(d[0])}</span> <span class="dim">${esc(d[2])}</span>`;
     case 'input': return `<b>⇢ ${esc(d[0])}.${esc(d[1])}</b> ${esc(d[2])}`;
     case 'request': return `⇠ asks ${d[0] === 'nation' ? 'the President' : 'the adviser'}: ${esc(d[2])} ${esc(d[1])}${d[3] >= 0 ? ` (${SIDE[d[3]]})` : ''}`;
-    default: { const r1 = (v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.map(r1) : v && typeof v === 'object' ? '{…}' : v); const parts = (Array.isArray(d) ? d.slice(1) : [d]).map(r1); return `<span class="dim">${esc(k.replace(/^ev:/, ''))}</span> ${esc(JSON.stringify(parts).slice(1, -1).slice(0, 200))}`; }
+    default: { const r1 = (v, d = 0) => (typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.slice(0, 8).map((x) => r1(x, d + 1)) : v && typeof v === 'object' ? (d > 1 ? '{…}' : Object.fromEntries(Object.entries(v).slice(0, 6).map(([k, x]) => [k, r1(x, d + 1)]))) : typeof v === 'string' && v.length > 80 ? `${v.slice(0, 80)}…` : v); const parts = (Array.isArray(d) ? d.slice(1) : [d]).map(r1); return `<span class="dim">${esc(k.replace(/^ev:/, ''))}</span> ${esc(JSON.stringify(parts).slice(1, -1).slice(0, 200))}`; }
   }
 }
 const plainText = (i) => text(i).replace(/<[^>]+>/g, '');
@@ -105,7 +105,8 @@ function evPos(i, f) {
 
 // ---- Feed (virtualised: hundreds of thousands of rows stay smooth)
 let rows = [];
-const passes = (i) => { const k = K(i), c = catOf(k); if (!ui.cats.has(c)) return false; if (ui.mine && (!sel || !involves(i, sel))) return false; if (ui.q && !plainText(i).toLowerCase().includes(ui.q)) return false; return true; };
+const emptyPoll = (i) => K(i) === 'input' && D(i)[1] === 'poll' && !(kids.get(i)?.length) && i < E.kind.length; // a poll that found nothing to ask: noise in the feed
+const passes = (i) => { const k = K(i), c = catOf(k); if (!ui.cats.has(c) || emptyPoll(i)) return false; if (ui.mine && (!sel || !involves(i, sel))) return false; if (ui.q && !plainText(i).toLowerCase().includes(ui.q)) return false; return true; };
 const rebuildRows = () => { rows = []; for (let i = 1; i <= E.kind.length; i++) if (passes(i)) rows.push(i); renderFeed(true); };
 const newRows = (base) => { for (let i = base + 1; i <= E.kind.length; i++) if (passes(i)) rows.push(i); renderFeed(); };
 let feedVisible = 0;
@@ -141,7 +142,7 @@ function drawMap() {
   const w = cv.clientWidth, h = cv.clientHeight; dpr = devicePixelRatio || 1; if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0b0d10'; ctx.fillRect(0, 0, w, h); if (!meta) return;
   const [ox, oy] = toS(0, 0); ctx.imageSmoothingEnabled = true; if (terrain) ctx.drawImage(terrain.c, ox, oy, terrain.w * view.s, terrain.h * view.s);
-  ctx.fillStyle = '#ffffff22'; for (const o of meta.cover) { const [x, y] = toS(o[0] - o[2], o[1] - o[3]); ctx.fillRect(x, y, Math.max(1, o[2] * 2 * view.s), Math.max(1, o[3] * 2 * view.s)); }
+  for (const o of meta.cover) { const wt = wreckedAt.get(o[6]); if (wt !== undefined && wt <= cur) { ctx.strokeStyle = '#ff9a5a30'; const [x, y] = toS(o[0] - o[2], o[1] - o[3]); ctx.strokeRect(x, y, Math.max(1, o[2] * 2 * view.s), Math.max(1, o[3] * 2 * view.s)); continue; } ctx.fillStyle = '#ffffff22'; const [x, y] = toS(o[0] - o[2], o[1] - o[3]); ctx.fillRect(x, y, Math.max(1, o[2] * 2 * view.s), Math.max(1, o[3] * 2 * view.s)); } // cover destroyed by now is drawn as a faint outline
   for (const s of meta.settlements) { const [x, y] = toS(s.x, s.y); ctx.strokeStyle = '#ffffff30'; ctx.beginPath(); ctx.arc(x, y, s.R * view.s, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffffff70'; ctx.font = '11px system-ui'; ctx.fillText(s.name, x + 4, y - 4); }
   const f = frameAt(Math.floor(cur)); if (!f) return;
   if (f.lines) { ctx.strokeStyle = '#c8f13540'; ctx.setLineDash([4, 4]); const lanes = f.lines.length; f.lines.forEach((lx, i) => { const [x0, y0] = toS(lx, meta.W * i / lanes), [, y1] = toS(lx, meta.W * (i + 1) / lanes); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke(); }); ctx.setLineDash([]); }
