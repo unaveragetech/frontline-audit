@@ -1,5 +1,6 @@
 # Deploys public/ to GitHub Pages on every push to main.
-# Before deploying it checks the archive: index.json parses, every listed war and its sim version are present, and every
+# Before deploying it checks the archive (index.json parses, every listed war and its sim version are present, every war
+# replays to the end exactly as recorded) and that every
 # war meets the rule (a language-model President with an adviser on each side, and the field adviser).
 name: Pages
 on:
@@ -25,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Check the archive
-        run: node tools/verify.mjs
+        run: node tools/verify.mjs --replay   # every war is replayed to the end and must finish exactly as recorded
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

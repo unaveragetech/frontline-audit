@@ -4,7 +4,7 @@
 
 ### Every bullet, every order, every word a President wrote: replayed exactly, and traced to its cause
 
-**[Open the inspector →](https://unaveragetech.github.io/frontline-audit/)** · [Every feature](docs/FEATURES.md) · [White paper](docs/WHITEPAPER.md) · [Three investigations](docs/INVESTIGATIONS.md)
+**[Open the inspector →](https://unaveragetech.github.io/frontline-audit/)** · [Every feature](docs/FEATURES.md) · [White paper](docs/WHITEPAPER.md) · [Investigations](docs/INVESTIGATIONS.md)
 
 ![The inspector mid-battle](docs/img/01-overview.png)
 
@@ -70,6 +70,43 @@ is a record of two machines making the same kinds of choices with less and less 
 
 ![What each death goes back to](docs/img/charts/roots.svg)
 
+### How wars end
+
+Most simulated wars end on a clock, or with the last soldier. Real ones almost never do. A war ends when one side
+decides, or is made to accept, that going on costs more than stopping. Its army has stopped believing in the attack,
+its people have stopped believing in the government, and somebody has to sign.
+
+So each nation here has a **will to fight**. It is the sum of everything the war has cost and everything it still
+holds: the dead against the army it fielded, the reserves left, the towns lost, the people's approval, the
+war-weariness, the threat to the capital. It falls slowly. As it falls, the war comes apart from the bottom up:
+
+- **Squads:** squads that are cut off lay down their arms.
+- **Fronts:** sectors where most squads have broken collapse into a rout.
+- **The army:** below a quarter, the army will not attack. Soldiers desert and squads refuse orders.
+- **The government:** a President who leads a broken nation and will not end the war is removed, and someone new takes
+  office.
+- **The nation:** a President can capitulate, or sue for peace with terms. A peace must be ratified: a nation that is
+  still resolute and has barely bled will not accept one, and its legislature says so.
+
+![The will to fight](docs/img/charts/will.svg)
+
+Every war now ends with an outcome that *means* something:
+
+- capitulation;
+- a negotiated peace, with its articles and terms;
+- a collapse;
+- a military defeat;
+- mutual exhaustion;
+- or, when the season runs out, *unresolved*, with the line frozen and nobody declared the winner.
+
+And every ending can be traced back through the chain that produced it.
+
+![How the war ended](docs/img/13-ending.png)
+
+That is the question the language models are really being asked under pressure. Not "attack or hold?", but **when is
+it over?** Whether to keep asking soldiers to die for a war that is going badly. Whether to sign a peace the nation
+might not accept. When to stop.
+
 ### Why tracing matters
 
 A war, simulated or real, produces an overwhelming amount of data. The usual way to make sense of it is to watch it
@@ -128,7 +165,14 @@ last bits in different JavaScript engines; the difference stayed invisible until
 and a half minutes in. The sim now carries its own maths, built only from operations IEEE 754 guarantees, and the same
 war ends the same way everywhere.
 
-The full write-ups are in [three investigations](docs/INVESTIGATIONS.md).
+**The President nobody obeyed.** The what-if tool's first serious test gave the same war twice: changing a President's
+order from *hold* to *assault* changed nothing at all. Tracing it showed the President's posture being wiped within
+seconds, every time, by the squads' little field adviser, which replaced the general's standing orders with its own.
+For a time, the heads of state in this war had been writing letters and issuing directives that their armies never
+saw. Now the chain of command has an order: the adviser fills in what the President leaves open, and never overrules
+them.
+
+The full write-ups are in [the investigations](docs/INVESTIGATIONS.md).
 
 ### Exact, and small
 
@@ -153,6 +197,7 @@ against hundreds of megabytes of video that could not answer a single "why".
 | Inspect a soldier's state at that moment | ✗ | ✓, every field, mind and memory |
 | Ask what caused something | ✗ | ✓, back to the root |
 | Ask what something caused | ✗ | ✓, the whole tree |
+| Ask what would have happened otherwise | ✗ | ✓, fork any decision and fight the war again |
 | See what a model was asked and what it said | ✗ | ✓, prompt, facts and answer |
 | Prove it is what happened | ✗ | ✓, it replays exactly or says it did not |
 
@@ -165,6 +210,9 @@ against hundreds of megabytes of video that could not answer a single "why".
 | ![](docs/img/06-presidents.png) | **Every exchange with the models.** Each request and answer, with the model, how long it took, and whether the sim accepted it. Open any one to see the exact prompt and the facts behind it. |
 | ![](docs/img/09-feed-ai.png) | **The feed.** Every traced event: shots, wounds, deaths, blasts, plans, orders, captures, log lines, model inputs and the sim's own events. Filter by category, text, soldier or squad. It follows the playhead or shows the whole war, smoothly even at hundreds of thousands of rows. |
 | ![](docs/img/08-full-state.png) | **The complete state.** Replay to any tick and open the entire simulation as a tree: every soldier, squad, truck and objective, plus the nation and the economy. |
+| ![](docs/img/16-cinematic.png) | **The cinematic view.** The war's notable moments, one after another, each seen through the eyes of a soldier who was there. The map turns so they face it, time slows, and a caption says who saw what, from how far, and who it was to them. |
+| ![](docs/img/15-what-if.png) | **What if.** Change any answer a President gave and fight the war again from that moment. The two wars are set side by side: outcome, losses, reinforcements over time. |
+| ![](docs/img/14-words-deeds.png) | **Words and deeds.** Every letter set against the orders given within a minute either side. Did they propose peace while ordering an assault? Each President also sees what they were told beside what was true. |
 | ![](docs/img/11-archive.png) | **The current war and the archive.** One war is on show; earlier wars stay one click away. Every view has a link you can share. |
 
 The [feature guide](docs/FEATURES.md) covers all of it in detail.
@@ -178,32 +226,32 @@ The [feature guide](docs/FEATURES.md) covers all of it in detail.
 ![What put them down](docs/img/charts/weapons.svg)
 
 <!-- STATS -->
-### President Ruben Okafor vs President Mira Tal: 9 min 44 s, Azure won (Crimson ran out of soldiers)
+### President Ruben Okafor vs President Grigor Vane: 23 min 25 s, no victor (a negotiated peace: a treaty is signed and ratified on equal terms)
 
 | | Azure | Crimson |
 |---|---|---|
-| President | President Ruben Okafor | President Mira Tal |
+| President | President Ruben Okafor | President Grigor Vane |
 | Model | qwen3:4b-instruct-2507-q4_K_M | qwen3:4b-instruct-2507-q4_K_M |
-| Answers from the model | 23 | 24 |
-| Directives (rule-based fallbacks) | 12 (1) | 11 (1) |
-| Letters | 9 | 11 |
-| Addresses to the nation | 3 | 3 |
-| Postures chosen | hold ×12 | hold ×10, advance ×1 |
-| Letter intents | ceasefire ×9 | demand ×11 |
-| Reinforcements at the end | 64 | 0 |
-| Enemies put down | 27 | 21 |
+| Answers from the model | 72 | 75 |
+| Directives (rule-based fallbacks) | 31 (0) | 33 (0) |
+| Letters | 32 | 33 |
+| Addresses to the nation | 9 | 9 |
+| Postures chosen | hold ×31 | hold ×33 |
+| Letter intents | ceasefire ×2, peace ×30 | negotiate ×1, peace ×32 |
+| Reinforcements at the end | 129 | 125 |
+| Enemies put down | 18 | 20 |
 
-- **19,151 traced events** in 9 min 44 s, from a 38 KB recording, replayed exactly in Node and in the browser.
-- **60 times a soldier went down.** Each was traced to its first cause: President directive 50 (83%), Soldier initiative 10 (17%).
-- **The directive with the most consequences:** Azure's at 3:36, a **hold** with ROE *free*. It led to **583 later events and 7 deaths**. The President's own reason, as written:
-  > The storm passed. No one cried in Lindqvist. I have not seen fear. The front is stable. My first duty is to protect life—not power. Today, I did not evacuate. People are safe. That was enough.
+- **42,064 traced events** in 23 min 25 s, from a 91 KB recording, replayed exactly in Node and in the browser.
+- **47 times a soldier went down.** Each was traced to its first cause: President directive 47 (100%).
+- **The directive with the most consequences:** Azure's at 20:55, a **hold** with ROE *free*. It led to **527 later events and 7 deaths**. The President's own reason, as written:
+  > The fog is not weather. It is memory made visible. In Lindqvist, fog stole laughter—and stillness lives between us. If Halden does not rise tonight, Lindqvist will never speak again. I did not win a battle. Only preserved what was spoken before the war.
 
 **How long the models took** (each President's letters also pass through the adviser and a revision):
 
 | Model | Answers | Median | 90th percentile |
 |---|---|---|---|
-| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 679 | 0.5 s | 0.8 s |
-| qwen3:4b-instruct-2507-q4_K_M | 47 | 7.2 s | 16.5 s |
+| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 1444 | 0.4 s | 0.6 s |
+| qwen3:4b-instruct-2507-q4_K_M | 147 | 6.7 s | 15.8 s |
 <!-- /STATS -->
 
 ## What this is not

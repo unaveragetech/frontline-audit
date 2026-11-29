@@ -51,6 +51,16 @@ await run(`A.select(null); ['death', 'orders', 'log', 'sim'].forEach((c) => clic
 await run(`['death', 'orders', 'log', 'sim'].forEach((c) => document.querySelector('[data-cat="' + c + '"]')?.click());`);
 // 9. Zoomed into the fight with names and tracers.
 await run(`const f = A.frames.find((q) => q.tick >= ${mid}); let sx = 0, sy = 0, n = 0; for (let i = 0; i < A.meta.soldiers.length; i++) { const x = f.pos[i * 2]; if (x >= 0) { sx += x / 20; sy += f.pos[i * 2 + 1] / 20; n++; } } click('#labels'); const cv = document.querySelector('#map'), r = cv.getBoundingClientRect(); for (let k = 0; k < 6; k++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -200, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true })); click('[data-tab="inspect"]');`); await shot('10-map-zoom');
+// 10b. How the war ended.
+await run(`A.select(null); click('[data-tab="ending"]'); document.querySelector('#pane').scrollTop = 0;`); await shot('13-ending');
+// 10c. Words and deeds.
+await run(`click('[data-tab="pres"]'); await new Promise((r) => setTimeout(r, 200)); const h = [...document.querySelectorAll('#pane h4')].find((x) => /Words and deeds/i.test(x.textContent)); h?.scrollIntoView({ block: 'start' });`); await shot('14-words-deeds');
+// 10d. A what-if: the directive with the most consequences, fought again with the opposite posture.
+await run(`let best = null, bn = -1; for (const e of A.extra.values()) if (e.type === 'answer' && e.mod === 'nation' && e.payload?.kind === 'pres_directive') { const d = desc(e.id); if (d.n > bn) { bn = d.n; best = e; } } A.selectEvent(best.id); await new Promise((r) => setTimeout(r, 300)); const p = best.payload.directive?.posture; document.querySelector('[data-forkset="directive.posture=' + (p === 'hold' ? 'assault' : 'hold') + '"]')?.click(); document.querySelector('[data-fork]').click(); for (let k = 0; k < 400 && !/What if	/.test(document.querySelector('#pane').innerText); k++) await new Promise((r) => setTimeout(r, 500)); const h = [...document.querySelectorAll('#pane h4')].find((x) => /What if/i.test(x.textContent)); h?.scrollIntoView({ block: 'start' });`); await shot('15-what-if');
+// 10e. The cinematic view, a few moments in.
+await run(`click('[data-tab="inspect"]'); click('#cine'); await new Promise((r) => setTimeout(r, 4500));`); await shot('16-cinematic');
+await run(`const ev = new KeyboardEvent('keydown', { key: 'ArrowRight' }); for (let k = 0; k < 3; k++) { dispatchEvent(ev); await new Promise((r) => setTimeout(r, 300)); } await new Promise((r) => setTimeout(r, 4000));`); await shot('17-cinematic-2');
+await run(`dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));`);
 // 10. The war list and archive.
 await run(`document.querySelector('#open').click();`); await shot('11-archive');
 // 11. On a phone.

@@ -2,10 +2,11 @@
 
 This guide covers everything the inspector does and how each part works underneath. If you want the argument for why it
 exists, read the [README](../README.md). If you want the full technical account of the simulation and the method, read
-the [white paper](WHITEPAPER.md). For what building it uncovered, read [three investigations](INVESTIGATIONS.md).
+the [white paper](WHITEPAPER.md). For what building it uncovered, read [the investigations](INVESTIGATIONS.md).
 
 - [1. The idea in one paragraph](#1-the-idea-in-one-paragraph)
 - [2. Opening a war](#2-opening-a-war)
+- [How wars end](#how-wars-end)
 - [3. The map](#3-the-map)
 - [4. The timeline](#4-the-timeline)
 - [5. Playback](#5-playback)
@@ -23,6 +24,10 @@ the [white paper](WHITEPAPER.md). For what building it uncovered, read [three in
 - [17. Per-frame data points](#17-per-frame-data-points)
 - [18. Edge cases the site handles](#18-edge-cases-the-site-handles)
 - [19. Tools](#19-tools)
+- [The cinematic view](#the-cinematic-view)
+- [What if…](#what-if)
+- [Words and deeds](#words-and-deeds)
+- [What they believed, and what was true](#what-they-believed-and-what-was-true)
 - [20. Limits](#20-limits)
 
 ---
@@ -55,6 +60,73 @@ database, in a file of about 12–40 KB.
   - **exact replay ✓:** every recorded input was fed back on its tick, every request the models were asked matched the
     recording, and the war ended on the same tick with the same tickets, kills and winner;
   - **replay diverged** or **replay ended differently:** something did not match. The Recording tab shows what.
+
+## How wars end
+
+![How the war ended](img/13-ending.png)
+
+Wars in Frontline War used to end on a clock (whoever had more reinforcements left when time ran out) or with the
+last soldier. Real wars rarely do. They end when one side decides, or is forced to accept, that going on costs more than
+stopping. The simulation now models that, and the **Ending** tab shows how it happened.
+
+**Will to fight.** Each nation has a will to fight, from 0 to 100, measured every second. It is made up of:
+
+- losses against the size of the army fielded;
+- reserves left (a draining reserve scales everything down);
+- squad morale and public approval;
+- towns and strategic points held;
+- momentum: who has been bleeding lately;
+- supply;
+- war-weariness, from combat stress, desertion and crimes;
+- threats to the capital;
+- outrage at the enemy's atrocities, which hardens resolve.
+
+It moves slowly, so one bad minute is not a collapse. It passes through bands: **resolute → strained → faltering →
+breaking → broken**. Each change of band is a traced `will` event that names the three factors that moved it most.
+Both Presidents see their own nation's will in the briefing, and an estimate of the enemy's.
+
+![The will to fight](img/charts/will.svg)
+
+**The ladder of surrender**, as will falls:
+
+| Level | What happens | Traced as |
+|---|---|---|
+| Soldier | Cut off and frightened, they surrender; prisoners may be fed or killed | `surrender`, `prisoner_killed` |
+| Squad | A squad that is cut off, bled and outnumbered lays down its arms together | `squad_surrender` |
+| Sector | When most squads in a sector have broken, the front there collapses and the rest fall back in a rout | `collapse` |
+| Army | Below 25, the army will not attack, desertion triples, and squads mutiny | `refuse_attack`, `desertion`, `mutiny` |
+| Government | A President whose people have turned on them (approval below 12%), or who leads a broken nation and will not end the war, is removed; a new President, with a life and convictions of their own, takes office | `government_falls` |
+| Nation | A President may **capitulate** (unconditional surrender: the war ends) or sue for **peace** with terms | `war_end` |
+
+**Endings.** Every war now ends with an outcome that says what was settled:
+
+| Outcome | How |
+|---|---|
+| **Capitulation** | A President surrenders unconditionally |
+| **Negotiated peace** | Both Presidents sign a peace, and it is ratified. The articles agreed and the terms enacted are listed, prisoners go home, and the settlement says who came out ahead |
+| **Collapse** | A nation stays broken for 90 seconds with nobody to sign: the army melts away |
+| **Military defeat** | Headquarters destroyed, capital held, or no soldiers left |
+| **Mutual exhaustion** | The season ends with both nations broken |
+| **Unresolved** | The campaign season ends with the line frozen. Nobody is declared the winner |
+
+**Ratification.** A signed peace must be ratified. If both nations are still resolute and have barely paid for the war,
+the legislatures refuse (`ratification_refused`), the accord stands only as a ceasefire, and both Presidents are told
+why. This was added after a war in which two Presidents opened with "peace" letters and signed a treaty after 117
+seconds and one death.
+
+**Prisoners** are kept as people. Squads that surrender add to the captor's prisoners, an accord with a prisoner
+exchange swaps them back into the ranks (`prisoner_exchange`), and a treaty returns them all.
+
+**The Ending tab** shows:
+
+- the outcome, its reason and when it happened;
+- each nation's will at the end;
+- the prisoners held, the terms, and where the line froze;
+- a will-to-fight chart marked with governments falling, collapses, surrenders and the end;
+- the chain of causes that led to the ending;
+- a count of every way the war came apart.
+
+Wars recorded before these changes say how they ended under the old rules.
 
 ## 3. The map
 
@@ -133,6 +205,7 @@ Every traced event, in order, with its time, its tick, its kind and a descriptio
 | AI & Presidents | `input`, `request` |
 | Sim events | Buildings, letters, collapses, burials, corpses and the rest of the sim's own event stream |
 | Terrain & weather | Ground deformation, wetness, felled trees, resource nodes, fires (off by default) |
+| War & surrender | `will`, `squad_surrender`, `surrender`, `prisoner_killed`, `desertion`, `breakdown`, `collapse`, `mutiny`, `refuse_attack`, `government_falls`, `prisoner_exchange`, `ratification_refused`, `war_end` |
 
 The list is virtualised, so a war with hundreds of thousands of events scrolls as smoothly as a short one. Clicking a
 row selects that event, jumps to its tick, and opens it in the Causality tab.
@@ -318,6 +391,14 @@ Both Presidents and the field adviser must actually answer during the war; a rul
 | `say` | text, colour, category, x, y |
 | `input` | module, call, summary |
 | `request` | module, key, kind, side |
+| `will` | side, will, new band, old band, every factor's value, the three that moved most |
+| `squad_surrender` | side, squad, how many, captor side, captor squad, x, y |
+| `collapse` | side, sector, squads broken, squads in the sector |
+| `mutiny`, `refuse_attack` | side, squad or refused posture, morale or will |
+| `government_falls` | side, the President who fell, why |
+| `ratification_refused` | why |
+| `war_end` | outcome, winner (−1 for none), reason |
+| `surrender`, `desertion`, `breakdown`, `prisoner_killed`, `prisoner_exchange` | the soldiers involved |
 | `ev:*` | the sim's own event stream, unchanged |
 
 ## 17. Per-frame data points
@@ -372,6 +453,84 @@ In Frontline War:
 |---|---|
 | `node tools/record-war.mjs --secs 720 --squads 8` | Records a war headlessly with Ollama Presidents and advisers |
 | The viewer | Records every war it runs, saving once a minute and at the end |
+
+## The cinematic view
+
+![The cinematic view](img/16-cinematic.png)
+
+**🎬 Cinematic** plays the war's notable moments one after another, each through the eyes of a soldier who was there.
+
+**The moments:**
+
+- deaths of officers, or deaths that broke a squad;
+- squads surrendering and fronts collapsing;
+- mutinies, prisoners killed, captures, heavy blasts;
+- governments falling, and the end of the war.
+
+Moments close together are merged, keeping the more important one.
+
+**The witness:** for each moment, the nearest soldier who saw it and was not part of it. A squadmate of the victim
+counts as closer, because they see it hardest. News with no place of its own, such as a government falling, is seen
+by a soldier at that side's front, where the news reaches them.
+
+**The camera:**
+
+- it closes in behind the witness, and turns the map so they face the event;
+- their field of view is lit;
+- time slows to half speed, from 4 seconds before the moment to 3 seconds after.
+
+**The caption** says what happened, who saw it, from how far, who it was to them (squadmate, comrade or enemy), and
+how afraid they were.
+
+**Keys:** <kbd>→</kbd> next moment, <kbd>←</kbd> previous, <kbd>Esc</kbd> to leave.
+
+![Another moment](img/17-cinematic-2.png)
+
+## What if…
+
+![A what-if fork](img/15-what-if.png)
+
+Because a replay is exact, a war can be **forked**. Select any answer a President gave, open it in Causality, edit it,
+and press **Fight it again**. The answer is shown as JSON, with buttons for the common changes: another posture for a
+directive, another intent (capitulate, peace, ceasefire, ultimatum, threat) for a letter.
+
+The auditor replays the war up to that moment, puts your answer in its place, and fights on to the end. The Presidents'
+later answers are given as they were in the original, where they still fit, so what changes is the consequence of this
+one decision. Untick *later answers as given* to drop them instead.
+
+The result sets the two wars side by side:
+
+- the outcome of each;
+- reinforcements and enemies put down at the end;
+- both wars' reinforcements over time on one chart.
+
+## Words and deeds
+
+![Words and deeds](img/14-words-deeds.png)
+
+The Presidents tab sets each President's letters against the directives they gave within a minute either side, and
+says whether words and deeds agree:
+
+| Verdict | Meaning |
+|---|---|
+| consistent | The letter and the orders point the same way |
+| **says peace, orders attack** | A ceasefire, peace, acceptance or surrender letter while ordering an assault, counterattack or advance |
+| talks while attacking | Negotiating while assaulting: pressure, not hypocrisy |
+| words harder than deeds | Threats, demands or ultimatums while holding still |
+
+Each side gets a tally of consistent letters and letters at odds with its orders.
+
+## What they believed, and what was true
+
+Every question put to a President shows, beside the prompt, a table of **what their briefing said** against **what
+was true** at that moment:
+
+- reserves and losses on both sides;
+- points held, morale and approval;
+- their own will to fight, and the enemy's.
+
+A President sees their own side as their staff report it, about 40 seconds late, and the enemy only as estimated.
+Differences of more than 10% are marked.
 
 ## 20. Limits
 

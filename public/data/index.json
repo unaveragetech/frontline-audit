@@ -1,24 +1,25 @@
 {
- "published": "2026-11-29T00:09:04.968Z",
+ "published": "2026-11-29T02:18:41.872Z",
  "current": {
-  "id": "2026-11-28-23-59-06_lastman1",
-  "file": "2026-11-28-23-59-06_lastman1.fwrec.gz",
-  "sim": "53853c869675",
-  "title": "President Ruben Okafor vs President Mira Tal",
-  "recorded": "2026-11-28T23:59:06.972Z",
-  "duration": "9 min 44 s",
-  "seconds": 584,
-  "winner": 0,
-  "winnerText": "Azure won",
-  "endText": "Crimson ran out of soldiers",
-  "reserves": 60,
+  "id": "2026-11-29-01-54-52_endgame5",
+  "file": "2026-11-29-01-54-52_endgame5.fwrec.gz",
+  "sim": "d20f2352d728",
+  "title": "President Ruben Okafor vs President Grigor Vane",
+  "recorded": "2026-11-29T01:54:52.804Z",
+  "duration": "23 min 25 s",
+  "seconds": 1405,
+  "winner": -1,
+  "winnerText": "no victor",
+  "endText": "a negotiated peace: a treaty is signed and ratified on equal terms",
+  "outcome": "negotiated_peace",
+  "reserves": 150,
   "tickets": [
-   64,
-   0
+   129,
+   125
   ],
   "kills": [
-   27,
-   21
+   18,
+   20
   ],
   "presidents": [
    {
@@ -28,7 +29,7 @@
     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
    },
    {
-    "name": "President Mira Tal",
+    "name": "President Grigor Vane",
     "nation": "Crimson Republic",
     "model": "qwen3:4b-instruct-2507-q4_K_M",
     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
@@ -36,15 +37,105 @@
   ],
   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
   "squads": 8,
-  "seed": "lastman1",
+  "seed": "endgame5",
   "theme": null,
-  "inputs": 11118,
-  "letters": 20,
-  "directives": 23,
-  "advice": 679,
-  "bytes": 38630
+  "inputs": 26160,
+  "letters": 65,
+  "directives": 64,
+  "advice": 1444,
+  "bytes": 93398
  },
  "archive": [
+  {
+   "id": "2026-11-29-01-12-12_endgame4",
+   "file": "2026-11-29-01-12-12_endgame4.fwrec.gz",
+   "sim": "a4f9f2da679a",
+   "title": "President Ines Calder vs President Mira Tal",
+   "recorded": "2026-11-29T01:12:12.140Z",
+   "duration": "19 min 11 s",
+   "seconds": 1151,
+   "winner": 0,
+   "winnerText": "Azure won",
+   "endText": "a negotiated peace: a treaty is signed and ratified; Azure comes out ahead",
+   "outcome": "negotiated_peace",
+   "reserves": 150,
+   "tickets": [
+    126,
+    90
+   ],
+   "kills": [
+    43,
+    22
+   ],
+   "presidents": [
+    {
+     "name": "President Ines Calder",
+     "nation": "Azure Federation",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    },
+    {
+     "name": "President Mira Tal",
+     "nation": "Crimson Republic",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+   ],
+   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "squads": 8,
+   "seed": "endgame4",
+   "theme": null,
+   "inputs": 22531,
+   "letters": 55,
+   "directives": 49,
+   "advice": 1243,
+   "bytes": 82963
+  },
+  {
+   "id": "2026-11-28-23-59-06_lastman1",
+   "file": "2026-11-28-23-59-06_lastman1.fwrec.gz",
+   "sim": "53853c869675",
+   "title": "President Ruben Okafor vs President Mira Tal",
+   "recorded": "2026-11-28T23:59:06.972Z",
+   "duration": "9 min 44 s",
+   "seconds": 584,
+   "winner": 0,
+   "winnerText": "Azure won",
+   "endText": "Crimson ran out of soldiers (old rules)",
+   "outcome": null,
+   "reserves": 60,
+   "tickets": [
+    64,
+    0
+   ],
+   "kills": [
+    27,
+    21
+   ],
+   "presidents": [
+    {
+     "name": "President Ruben Okafor",
+     "nation": "Azure Federation",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    },
+    {
+     "name": "President Mira Tal",
+     "nation": "Crimson Republic",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+   ],
+   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "squads": 8,
+   "seed": "lastman1",
+   "theme": null,
+   "inputs": 11118,
+   "letters": 20,
+   "directives": 23,
+   "advice": 679,
+   "bytes": 38630
+  },
   {
    "id": "2026-11-28-23-18-45_showcase4",
    "file": "2026-11-28-23-18-45_showcase4.fwrec.gz",
@@ -55,7 +146,8 @@
    "seconds": 720,
    "winner": 1,
    "winnerText": "Crimson won",
-   "endText": "time ran out after 12 min 00 s",
+   "endText": "time ran out after 12 min 00 s (old rules: decided on reinforcements left)",
+   "outcome": null,
    "reserves": 1600,
    "tickets": [
     1471,
@@ -99,7 +191,8 @@
    "seconds": 720,
    "winner": 0,
    "winnerText": "Azure won",
-   "endText": "time ran out after 12 min 00 s",
+   "endText": "time ran out after 12 min 00 s (old rules: decided on reinforcements left)",
+   "outcome": null,
    "reserves": 1600,
    "tickets": [
     1708,
@@ -143,7 +236,8 @@
    "seconds": 720,
    "winner": 0,
    "winnerText": "Azure won",
-   "endText": "time ran out after 12 min 00 s",
+   "endText": "time ran out after 12 min 00 s (old rules: decided on reinforcements left)",
+   "outcome": null,
    "reserves": 1600,
    "tickets": [
     1699,

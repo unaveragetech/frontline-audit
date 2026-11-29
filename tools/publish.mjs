@@ -16,7 +16,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { problems } from './publish-rules.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), OUT = join(ROOT, 'public', 'data');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : join(ROOT, 'public', 'data'); // --out: publish somewhere else (a test copy of the site)
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; }, flag = (k) => process.argv.includes(`--${k}`);
 const FROM = resolve(arg('from', process.env.FW_RECORDINGS || join(ROOT, '..', 'frontline-war', 'data', 'recordings'))), allowMock = flag('allow-mock'), checkOnly = flag('check');
 const SIDE = ['Azure', 'Crimson'];
@@ -27,8 +27,9 @@ function summary(id, rec, bytes, ver) {
   const directives = rec.ops.filter((o) => o[2] === 'apply' && o[3]?.[0]?.kind === 'pres_directive').length, advice = rec.ops.filter((o) => o[2] === 'directive').length;
   const winnerText = R.winner === 0 || R.winner === 1 ? `${SIDE[R.winner]} won` : R.winner === -1 ? 'a draw' : 'undecided';
   const out = (R.tickets || []).findIndex((t) => t <= 0), limit = rec.config?.mods?.maxSeconds;
-  const endText = out >= 0 ? `${SIDE[out]} ran out of soldiers` : limit && R.t >= limit - 1 ? `time ran out after ${fmtDur(R.t)}` : R.winner === -1 ? 'ended in a truce' : 'a capital fell';
-  return { id, file: `${id}.fwrec.gz`, sim: ver, title: `${P[0]?.name || 'Azure'} vs ${P[1]?.name || 'Crimson'}`, recorded: rec.started, duration: fmtDur(R.t || 0), seconds: Math.round(R.t || 0), winner: R.winner, winnerText, endText, reserves: rec.config?.tickets ?? 1600, tickets: R.tickets, kills: R.kills, presidents: P.map((p) => ({ name: p.name, nation: p.nation, model: p.model, adviser: p.adviser })), fieldAdviser: rec.meta?.llm?.model || '', squads: rec.config?.squads, seed: rec.config?.seed, theme: rec.config?.theme || null, inputs: rec.ops.length, letters, directives, advice, bytes };
+  const OC = { capitulation: 'capitulation', negotiated_peace: 'a negotiated peace', collapse: 'collapse', military_defeat: 'military defeat', exhaustion: 'mutual exhaustion', unresolved: 'unresolved: the line froze' }, oc = R.outcome;
+  const endText = oc ? `${OC[oc.kind] || oc.kind}: ${oc.why}` : out >= 0 ? `${SIDE[out]} ran out of soldiers (old rules)` : limit && R.t >= limit - 1 ? `time ran out after ${fmtDur(R.t)} (old rules: decided on reinforcements left)` : R.winner === -1 ? 'ended in a truce' : 'a capital fell';
+  return { id, file: `${id}.fwrec.gz`, sim: ver, title: `${P[0]?.name || 'Azure'} vs ${P[1]?.name || 'Crimson'}`, recorded: rec.started, duration: fmtDur(R.t || 0), seconds: Math.round(R.t || 0), winner: R.winner, winnerText: oc && oc.winner < 0 ? 'no victor' : winnerText, endText, outcome: oc ? oc.kind : null, reserves: rec.config?.tickets ?? 1600, tickets: R.tickets, kills: R.kills, presidents: P.map((p) => ({ name: p.name, nation: p.nation, model: p.model, adviser: p.adviser })), fieldAdviser: rec.meta?.llm?.model || '', squads: rec.config?.squads, seed: rec.config?.seed, theme: rec.config?.theme || null, inputs: rec.ops.length, letters, directives, advice, bytes };
 }
 
 const files = existsSync(FROM) ? readdirSync(FROM).filter((f) => f.endsWith('.fwrec.gz')) : [];

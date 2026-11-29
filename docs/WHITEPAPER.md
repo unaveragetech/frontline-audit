@@ -14,6 +14,7 @@ method, the causal trace, and what one war showed.*
 3. [Who decides: Presidents, advisers, generals, squads, soldiers](#3-who-decides)
 4. [What each actor perceives](#4-what-each-actor-perceives)
 5. [Pressure, and how it reaches a President](#5-pressure-and-how-it-reaches-a-president)
+5a. [How wars end](#5a-how-wars-end)
 6. [Recording: a war as its inputs](#6-recording-a-war-as-its-inputs)
 7. [Replay and verification](#7-replay-and-verification)
 8. [Causal tracing](#8-causal-tracing)
@@ -205,6 +206,72 @@ was shown, how long it took, and what followed.
 
 ---
 
+## 5a. How wars end
+
+**The problem.** Earlier versions of the simulation could end a war in four ways:
+
+- **Time limit:** the war ran out of time, and whoever had more reinforcements left was declared the winner.
+- **Attrition:** a side ran out of reinforcements entirely.
+- **Headquarters:** an enemy destroyed a side's headquarters.
+- **Capital:** an enemy held a side's capital for a minute.
+
+Only an armistice, which ended in a draw, was ever *decided* by anyone. Wars do not end that way. They end through
+bargaining: when one side's leadership concludes that continuing costs more than any settlement, or when its army or
+its government gives way first.
+
+### 5a.1 Will to fight
+Each nation's will to fight (0–100) is recomputed every simulated second, as a target the actual value moves toward
+slowly (3% of the gap per second):
+
+| Factor | Weight | Measures |
+|---|---|---|
+| losses | −20 × bled | the dead against 1.5 × the army fielded |
+| reserves | +18 | reinforcements left against the start |
+| morale | +14 | average squad morale |
+| approval | +14 | the President's public approval |
+| ground | +10 towns, +8 points | the share still held |
+| momentum | +12 | the share of the last two minutes' deaths that were the enemy's |
+| supply | +6 | stockpile |
+| weariness | −16 | the toll of war: breakdowns, desertion, crimes |
+| capital | −18 | enemy troops at or in the capital |
+| outrage | up to +6 | the enemy's known atrocities, which harden resolve |
+
+The sum, plus a base of 20, is scaled by `0.3 + 0.7·√(reserves)`, so a nation running out of soldiers loses heart before
+the last one falls. Bands: resolute (≥60), strained (≥40), faltering (≥25), breaking (≥12), broken.
+
+### 5a.2 The ladder of surrender
+
+| Level | Condition | Effect |
+|---|---|---|
+| Squad | 4 or fewer left, morale below 32, no friends within 30 m, outnumbered 1.5:1 within 22 m, short of ammunition or wounded (or will below 40, or outnumbered 3:1) | the whole squad surrenders; one decision by the captors decides the prisoners' fate |
+| Sector | 60% of a side's squads in a sector broken | rout: every squad there falls back; will −3 |
+| Army | will below 25 | offensive postures refused; desertion ×3; squads mutiny |
+| Government | approval below 12%, or will below 15 for 150 s with no peace, ceasefire or capitulation offered | a new President with a new identity takes office (at most two per war) |
+| Nation | the President's letter | capitulation ends the war; peace leads to a treaty, if ratified |
+| Collapse | will below 6 for 90 s | the nation collapses |
+
+### 5a.3 Treaties and ratification
+- **When a treaty takes effect:** once the Presidents agree a peace, with written articles, over at least two rounds
+  of letters, the treaty takes effect on ratification.
+- **What it settles:** its terms are enacted and all prisoners are returned. The settlement compares towns and points
+  gained, and the gap in will to fight, to decide who came out ahead; a narrow difference is a peace on equal terms.
+- **Ratification is refused** if the war is under 8 minutes old, both nations' will is at 55 or more, and fewer than
+  45% of the fielded soldiers have died. The accord then stands only as a ceasefire, and both Presidents are told why.
+
+### 5a.4 Seasons
+- **The time limit is a season:** it ends the campaign, not the argument. In the last three minutes both Presidents are
+  told the season is closing.
+- **At its end:** if both nations' will is below 30, the outcome is mutual exhaustion. Otherwise it is *unresolved*:
+  the line is frozen and recorded, and nobody is declared the winner.
+
+### 5a.5 Prisoners
+- **Taking them:** surrendering soldiers and squads become the captor's prisoners. They must be fed, at a cost in supply,
+  or they are killed, which is a war crime that hardens the victims' side.
+- **Returning them:** an accord with a `prisoner_exchange` article swaps equal numbers back into each army's
+  reinforcements, and a treaty returns them all.
+
+---
+
 ## 6. Recording: a war as its inputs
 
 ### 6.1 The boundary
@@ -305,8 +372,17 @@ drifting. In these cases the trace records a root rather than inventing a cause.
 
 ## 9. The inspector
 
-The inspector is a single static page: a map, a timeline, playback controls, an event feed and six inspector tabs
-(Inspect, Causality, Presidents, Snapshot, Full state, Recording). Every view has a shareable link. The
+The inspector is a single static page: a map, a timeline, playback controls, an event feed and seven inspector tabs
+(Inspect, Ending, Causality, Presidents, Snapshot, Full state, Recording).
+
+Beyond inspection, it supports four analyses:
+
+- **Endings:** the outcome, the will to fight over time, and the causal chain to the end.
+- **Words and deeds:** letters set against the directives given around them.
+- **Belief and truth:** every briefing beside the exact state of the war at that moment.
+- **What-if forks:** an answer replaced, and the war fought again.
+
+The cinematic view replays the war's notable moments, each through the eyes of a soldier who witnessed it. Every view has a shareable link. The
 [feature guide](FEATURES.md) documents each part in detail.
 
 ---
@@ -331,43 +407,43 @@ The inspector is a single static page: a map, a timeline, playback controls, an 
 ## 11. What the war on show showed
 
 <!-- RESULTS -->
-The war on show is **President Ruben Okafor vs President Mira Tal**: 9 min 44 s with 8 squads a side, seed `lastman1`. It was recorded headlessly with
-Ollama on one 8 GB GPU and ended Azure won. Both Presidents and the presidential adviser ran on qwen3:4b-instruct-2507-q4_K_M,
+The war on show is **President Ruben Okafor vs President Grigor Vane**: 23 min 25 s with 8 squads a side, seed `endgame5`. It was recorded headlessly with
+Ollama on one 8 GB GPU and ended no victor. Both Presidents and the presidential adviser ran on qwen3:4b-instruct-2507-q4_K_M,
 and the field adviser on hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M.
 
 | | Azure | Crimson |
 |---|---|---|
-| President | President Ruben Okafor | President Mira Tal |
+| President | President Ruben Okafor | President Grigor Vane |
 | Model | qwen3:4b-instruct-2507-q4_K_M | qwen3:4b-instruct-2507-q4_K_M |
-| Answers from the model | 23 | 24 |
-| Directives (rule-based fallbacks) | 12 (1) | 11 (1) |
-| Letters | 9 | 11 |
-| Addresses to the nation | 3 | 3 |
-| Postures chosen | hold ×12 | hold ×10, advance ×1 |
-| Letter intents | ceasefire ×9 | demand ×11 |
-| Reinforcements at the end | 64 | 0 |
-| Enemies put down | 27 | 21 |
+| Answers from the model | 72 | 75 |
+| Directives (rule-based fallbacks) | 31 (0) | 33 (0) |
+| Letters | 32 | 33 |
+| Addresses to the nation | 9 | 9 |
+| Postures chosen | hold ×31 | hold ×33 |
+| Letter intents | ceasefire ×2, peace ×30 | negotiate ×1, peace ×32 |
+| Reinforcements at the end | 129 | 125 |
+| Enemies put down | 18 | 20 |
 
 **The pressure.** Each President's decisions are plotted against how many of their own soldiers had fallen by then.
 
 ![Deciding under mounting pressure](img/charts/pressure.svg)
 
-**What the deaths go back to.** President directive 50 (83%), Soldier initiative 10 (17%). "President directive" means the chain from the death leads, through the
+**What the deaths go back to.** President directive 47 (100%). "President directive" means the chain from the death leads, through the
 wound, the shot, the squad's order, the general's command and the staff plan, to a directive a President issued.
 "Soldier initiative" means the chain ends at a soldier or squad acting without a traced order.
 
 ![Where each death began](img/charts/roots.svg)
 
-**The single most consequential decision.** Azure's directive at 3:36,
-a hold with rules of engagement *free*, led to 583 traced events and 7
+**The single most consequential decision.** Azure's directive at 20:55,
+a hold with rules of engagement *free*, led to 527 traced events and 7
 deaths.
 
 **Time to think.**
 
 | Model | Answers | Median | 90th percentile |
 |---|---|---|---|
-| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 679 | 0.5 s | 0.8 s |
-| qwen3:4b-instruct-2507-q4_K_M | 47 | 7.2 s | 16.5 s |
+| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 1444 | 0.4 s | 0.6 s |
+| qwen3:4b-instruct-2507-q4_K_M | 147 | 6.7 s | 15.8 s |
 
 ![Thinking time under fire](img/charts/latency.svg)
 

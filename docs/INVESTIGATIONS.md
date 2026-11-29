@@ -1,7 +1,7 @@
-# Three investigations
+# Investigations
 
-Building the auditor meant looking hard at wars that had already been fought. Three things turned up (the first
-turned out to be four bugs deep). Each is written up
+Building the auditor meant looking hard at wars that had already been fought. Five things turned up; the first
+turned out to be four bugs deep. Each is written up
 here with the evidence, the cause, and the fix.
 
 ---
@@ -170,3 +170,81 @@ replay differently in Firefox or Safari.
 
 **Result.** The war on show was re-recorded on the fixed sim, and it replays exactly in both Node (`tools/verify.mjs
 --replay`) and the browser.
+
+**A second gap, found later: repeated letters.** A war recorded after the war-ending changes did not replay: at 8:45
+the replay asked a President a different question than the live war had. These Presidents repeat themselves a lot,
+and when a letter is too close to an earlier one the sim rejects it as a duplicate and the President is asked again.
+The recorder logged requests put back after a *failed* call, but not after a *duplicate*. And the rejected request
+had already been dropped from the queue, so a replay had nothing to put back. Now every requeue is recorded, and the
+replayer remembers the requests it handed out, so a dropped one is put back exactly as it was. A regression test
+records a war whose Presidents send the same letter again and again, and requires an exact replay; with the old
+recorder it fails. CI now replays every war in the archive to the end before deploying.
+
+---
+
+## 4. Wars that ended for no reason anyone chose
+
+**Symptom.** Of the first four wars published, three "ended" because a clock ran out: the time limit declared the side
+with more reinforcements left the winner. The fourth ended with one side's last soldier. Neither is how wars end.
+
+**What was built.** A model of how wars actually end:
+
+- **A will to fight for each nation.**
+- **Surrender at every level,** from a squad to a nation.
+- **Governments that fall.**
+- **Treaties that settle things.**
+- **Seasons instead of time verdicts.**
+
+It is described in the [feature guide](FEATURES.md#how-wars-end) and the
+[white paper](WHITEPAPER.md#5a-how-wars-end). Recording real wars with it turned up two more problems.
+
+**Peace at hello.** In the first war on the new rules, both Presidents opened with "peace" letters ("A Zone of Silence
+Between Us", "A Demilitarised Zone for Peace"). After the required two rounds they had agreed four articles, and the
+treaty ended the war at **117 seconds, with one soldier lost**. The mechanism worked as designed; the design was
+missing a step real treaties have: **ratification**. Now a peace signed while both nations are still resolute
+(will ≥ 55), under 8 minutes in, with under 45% of soldiers lost, is refused by the legislatures. It stands only as a
+ceasefire, and both Presidents are told why in their next briefing. The models keep the decision; the nation just
+doesn't rubber-stamp it.
+
+**The invisible drain.** The next war ended at 11:20 with "Crimson has no soldiers left to field", yet Crimson had lost
+only 9 soldiers out of 150 reinforcements. Replaying it showed the reserve falling by about 8 every 30 seconds, with no
+deaths, desertions or surrenders behind it. The cause was **ticket bleed**, a scoring rule left over from the
+simulation's arena origins: every 4 seconds, the side holding fewer strategic points loses reinforcements, one per
+point of difference. Crimson held two fewer points for eight minutes and was drained to zero without losing a battle.
+In a war with nations, ground held now feeds the will to fight instead, and reinforcements are lost only with soldiers.
+Training battles without nations keep the old rule.
+
+---
+
+## 5. The President who was overruled by a squad adviser
+
+**How it was found.** The new what-if tool was being tested on a war that ended in a negotiated peace. Changing one of
+Azure's directives from *hold* to *assault* and fighting the war again produced **exactly the same war**: the same
+reinforcements to the soldier, the same 43 and 22 kills. A deterministic war that gets a different order should diverge
+somewhere.
+
+**What the trace showed.** Following the forked directive:
+
+- **The directive arrived:** the general announced it, issuing "operational orders under the President's directive:
+  posture assault".
+- **The army never moved:** the side's posture never left *hold*.
+
+**The cause.** A President's directive sets the general's standing intent for 90 seconds, including the posture. The
+squads' field adviser (Qwen3-0.6B) also advises the general. When it did, it **replaced the whole standing intent**
+with its own advice. That advice usually named no posture, so the President's posture simply disappeared within
+seconds of arriving. For most of every war the army's posture was the general's own default, overlaid with a 0.6B
+model's suggestions, not what the President had decided.
+
+This matters for anything said about the Presidents' decisions in wars recorded before the fix. Their *words*
+(letters, briefings, directives) are exactly as recorded, but their *postures* reached the army only briefly. Those
+wars remain in the archive as faithful records of the sim they ran on.
+
+**Fix.** The chain of command now has an order. While a President's directive is in force, the field adviser can only
+fill in what the President left open, such as what to build or where to focus, and never overrules the President's
+posture or focus. Once the directive lapses, the adviser advises freely again. A regression test checks both.
+
+**And a race in the recorder, found while fixing it.** The regression test for repeated letters failed now and then
+under load, with 2 to 5 mismatched questions. When a President's call fails, the hub retries after a delay. By then the
+nation may have issued a *newer* request under the same key, and the retry puts the *older* one back over it. The
+replayer put back the newest request it knew instead. Requeues are now recorded with the request's own id, and the
+replayer puts back exactly that object. Eight concurrent runs under load replay exactly.
