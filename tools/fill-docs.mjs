@@ -23,7 +23,7 @@ const table = `| | ${SIDE[0]} | ${SIDE[1]} |
 | Letter intents | ${intents[0]} | ${intents[1]} |
 | Reinforcements at the end | ${S.final.tickets[0]} | ${S.final.tickets[1]} |
 | Enemies put down | ${S.final.kills[0]} | ${S.final.kills[1]} |`;
-const stats = `### ${W.title}: ${W.duration}, ${W.winnerText}
+const stats = `### ${W.title}: ${W.duration}, ${W.winnerText}${W.endText ? ` (${W.endText})` : ''}
 
 ${table}
 

@@ -1,32 +1,34 @@
 {
- "published": "2026-11-28T23:31:17.397Z",
+ "published": "2026-11-29T00:09:04.968Z",
  "current": {
-  "id": "2026-11-28-23-18-45_showcase4",
-  "file": "2026-11-28-23-18-45_showcase4.fwrec.gz",
+  "id": "2026-11-28-23-59-06_lastman1",
+  "file": "2026-11-28-23-59-06_lastman1.fwrec.gz",
   "sim": "53853c869675",
-  "title": "President Casper Lind vs President Emil Drax",
-  "recorded": "2026-11-28T23:18:45.390Z",
-  "duration": "12 min 00 s",
-  "seconds": 720,
-  "winner": 1,
-  "winnerText": "Crimson won",
+  "title": "President Ruben Okafor vs President Mira Tal",
+  "recorded": "2026-11-28T23:59:06.972Z",
+  "duration": "9 min 44 s",
+  "seconds": 584,
+  "winner": 0,
+  "winnerText": "Azure won",
+  "endText": "Crimson ran out of soldiers",
+  "reserves": 60,
   "tickets": [
-   1471,
-   1540
+   64,
+   0
   ],
   "kills": [
-   57,
-   45
+   27,
+   21
   ],
   "presidents": [
    {
-    "name": "President Casper Lind",
+    "name": "President Ruben Okafor",
     "nation": "Azure Federation",
     "model": "qwen3:4b-instruct-2507-q4_K_M",
     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
    },
    {
-    "name": "President Emil Drax",
+    "name": "President Mira Tal",
     "nation": "Crimson Republic",
     "model": "qwen3:4b-instruct-2507-q4_K_M",
     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
@@ -34,15 +36,59 @@
   ],
   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
   "squads": 8,
-  "seed": "showcase4",
+  "seed": "lastman1",
   "theme": null,
-  "inputs": 13317,
-  "letters": 12,
-  "directives": 30,
-  "advice": 1036,
-  "bytes": 49736
+  "inputs": 11118,
+  "letters": 20,
+  "directives": 23,
+  "advice": 679,
+  "bytes": 38630
  },
  "archive": [
+  {
+   "id": "2026-11-28-23-18-45_showcase4",
+   "file": "2026-11-28-23-18-45_showcase4.fwrec.gz",
+   "sim": "53853c869675",
+   "title": "President Casper Lind vs President Emil Drax",
+   "recorded": "2026-11-28T23:18:45.390Z",
+   "duration": "12 min 00 s",
+   "seconds": 720,
+   "winner": 1,
+   "winnerText": "Crimson won",
+   "endText": "time ran out after 12 min 00 s",
+   "reserves": 1600,
+   "tickets": [
+    1471,
+    1540
+   ],
+   "kills": [
+    57,
+    45
+   ],
+   "presidents": [
+    {
+     "name": "President Casper Lind",
+     "nation": "Azure Federation",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    },
+    {
+     "name": "President Emil Drax",
+     "nation": "Crimson Republic",
+     "model": "qwen3:4b-instruct-2507-q4_K_M",
+     "adviser": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+   ],
+   "fieldAdviser": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "squads": 8,
+   "seed": "showcase4",
+   "theme": null,
+   "inputs": 13317,
+   "letters": 12,
+   "directives": 30,
+   "advice": 1036,
+   "bytes": 49736
+  },
   {
    "id": "2026-11-28-22-56-24_showcase3",
    "file": "2026-11-28-22-56-24_showcase3.fwrec.gz",
@@ -53,6 +99,8 @@
    "seconds": 720,
    "winner": 0,
    "winnerText": "Azure won",
+   "endText": "time ran out after 12 min 00 s",
+   "reserves": 1600,
    "tickets": [
     1708,
     1683
@@ -95,6 +143,8 @@
    "seconds": 720,
    "winner": 0,
    "winnerText": "Azure won",
+   "endText": "time ran out after 12 min 00 s",
+   "reserves": 1600,
    "tickets": [
     1699,
     1409

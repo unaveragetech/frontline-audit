@@ -26,7 +26,9 @@ function summary(id, rec, bytes, ver) {
   const R = rec.result || {}, P = rec.meta?.presidents || [], letters = rec.ops.filter((o) => o[2] === 'apply' && o[3]?.[0]?.kind === 'pres_letter').length;
   const directives = rec.ops.filter((o) => o[2] === 'apply' && o[3]?.[0]?.kind === 'pres_directive').length, advice = rec.ops.filter((o) => o[2] === 'directive').length;
   const winnerText = R.winner === 0 || R.winner === 1 ? `${SIDE[R.winner]} won` : R.winner === -1 ? 'a draw' : 'undecided';
-  return { id, file: `${id}.fwrec.gz`, sim: ver, title: `${P[0]?.name || 'Azure'} vs ${P[1]?.name || 'Crimson'}`, recorded: rec.started, duration: fmtDur(R.t || 0), seconds: Math.round(R.t || 0), winner: R.winner, winnerText, tickets: R.tickets, kills: R.kills, presidents: P.map((p) => ({ name: p.name, nation: p.nation, model: p.model, adviser: p.adviser })), fieldAdviser: rec.meta?.llm?.model || '', squads: rec.config?.squads, seed: rec.config?.seed, theme: rec.config?.theme || null, inputs: rec.ops.length, letters, directives, advice, bytes };
+  const out = (R.tickets || []).findIndex((t) => t <= 0), limit = rec.config?.mods?.maxSeconds;
+  const endText = out >= 0 ? `${SIDE[out]} ran out of soldiers` : limit && R.t >= limit - 1 ? `time ran out after ${fmtDur(R.t)}` : R.winner === -1 ? 'ended in a truce' : 'a capital fell';
+  return { id, file: `${id}.fwrec.gz`, sim: ver, title: `${P[0]?.name || 'Azure'} vs ${P[1]?.name || 'Crimson'}`, recorded: rec.started, duration: fmtDur(R.t || 0), seconds: Math.round(R.t || 0), winner: R.winner, winnerText, endText, reserves: rec.config?.tickets ?? 1600, tickets: R.tickets, kills: R.kills, presidents: P.map((p) => ({ name: p.name, nation: p.nation, model: p.model, adviser: p.adviser })), fieldAdviser: rec.meta?.llm?.model || '', squads: rec.config?.squads, seed: rec.config?.seed, theme: rec.config?.theme || null, inputs: rec.ops.length, letters, directives, advice, bytes };
 }
 
 const files = existsSync(FROM) ? readdirSync(FROM).filter((f) => f.endsWith('.fwrec.gz')) : [];
@@ -50,7 +52,7 @@ const publish = ({ id, f, rec }) => {
 };
 const current = publish(pick);
 // Everything else that was published stays, in the archive; the war that was on show joins it.
-const archive = [...known.values()].filter((w) => w.id !== current.id);
+const archive = [...known.values()].filter((w) => w.id !== current.id).map((w) => { try { const rec = JSON.parse(gunzipSync(readFileSync(join(OUT, 'wars', w.file))).toString()); return { ...summary(w.id, rec, statSync(join(OUT, 'wars', w.file)).size, w.sim) }; } catch { return w; } }); // refreshed from the published recording
 for (const c of candidates) if (c.id !== current.id && !archive.some((w) => w.id === c.id) && known.has(c.id)) archive.push(publish(c));
 if (flag('all')) for (const c of candidates) if (c.id !== current.id && !archive.some((w) => w.id === c.id)) archive.push(publish(c));
 archive.sort((a, b) => String(b.recorded).localeCompare(String(a.recorded)));

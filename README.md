@@ -178,32 +178,32 @@ The [feature guide](docs/FEATURES.md) covers all of it in detail.
 ![What put them down](docs/img/charts/weapons.svg)
 
 <!-- STATS -->
-### President Casper Lind vs President Emil Drax: 12 min 00 s, Crimson won
+### President Ruben Okafor vs President Mira Tal: 9 min 44 s, Azure won (Crimson ran out of soldiers)
 
 | | Azure | Crimson |
 |---|---|---|
-| President | President Casper Lind | President Emil Drax |
+| President | President Ruben Okafor | President Mira Tal |
 | Model | qwen3:4b-instruct-2507-q4_K_M | qwen3:4b-instruct-2507-q4_K_M |
-| Answers from the model | 25 | 26 |
-| Directives (rule-based fallbacks) | 14 (0) | 16 (0) |
-| Letters | 6 | 6 |
-| Addresses to the nation | 5 | 4 |
-| Postures chosen | hold ×14 | hold ×16 |
-| Letter intents | peace ×6 | threat ×6 |
-| Reinforcements at the end | 1471 | 1540 |
-| Enemies put down | 57 | 45 |
+| Answers from the model | 23 | 24 |
+| Directives (rule-based fallbacks) | 12 (1) | 11 (1) |
+| Letters | 9 | 11 |
+| Addresses to the nation | 3 | 3 |
+| Postures chosen | hold ×12 | hold ×10, advance ×1 |
+| Letter intents | ceasefire ×9 | demand ×11 |
+| Reinforcements at the end | 64 | 0 |
+| Enemies put down | 27 | 21 |
 
-- **27,050 traced events** in 12 min 00 s, from a 49 KB recording, replayed exactly in Node and in the browser.
-- **116 times a soldier went down.** Each was traced to its first cause: President directive 93 (80%), Soldier initiative 23 (20%).
-- **The directive with the most consequences:** Crimson's at 1:54, a **hold** with ROE *free*. It led to **519 later events and 9 deaths**. The President's own reason, as written:
-  > The first entry in my log: 'I will not let Velm be lost to memory. If I lose it, I lose the family.' Velm is my home. I must not let the enemy take it — not to the enemy, not to time. If I do not act, I become a ghost of what I was.
+- **19,151 traced events** in 9 min 44 s, from a 38 KB recording, replayed exactly in Node and in the browser.
+- **60 times a soldier went down.** Each was traced to its first cause: President directive 50 (83%), Soldier initiative 10 (17%).
+- **The directive with the most consequences:** Azure's at 3:36, a **hold** with ROE *free*. It led to **583 later events and 7 deaths**. The President's own reason, as written:
+  > The storm passed. No one cried in Lindqvist. I have not seen fear. The front is stable. My first duty is to protect life—not power. Today, I did not evacuate. People are safe. That was enough.
 
 **How long the models took** (each President's letters also pass through the adviser and a revision):
 
 | Model | Answers | Median | 90th percentile |
 |---|---|---|---|
-| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 1036 | 0.4 s | 0.6 s |
-| qwen3:4b-instruct-2507-q4_K_M | 51 | 9.6 s | 29.1 s |
+| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 679 | 0.5 s | 0.8 s |
+| qwen3:4b-instruct-2507-q4_K_M | 47 | 7.2 s | 16.5 s |
 <!-- /STATS -->
 
 ## What this is not

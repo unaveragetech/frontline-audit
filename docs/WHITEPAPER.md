@@ -331,43 +331,43 @@ The inspector is a single static page: a map, a timeline, playback controls, an 
 ## 11. What the war on show showed
 
 <!-- RESULTS -->
-The war on show is **President Casper Lind vs President Emil Drax**: 12 min 00 s with 8 squads a side, seed `showcase4`. It was recorded headlessly with
-Ollama on one 8 GB GPU and ended Crimson won. Both Presidents and the presidential adviser ran on qwen3:4b-instruct-2507-q4_K_M,
+The war on show is **President Ruben Okafor vs President Mira Tal**: 9 min 44 s with 8 squads a side, seed `lastman1`. It was recorded headlessly with
+Ollama on one 8 GB GPU and ended Azure won. Both Presidents and the presidential adviser ran on qwen3:4b-instruct-2507-q4_K_M,
 and the field adviser on hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M.
 
 | | Azure | Crimson |
 |---|---|---|
-| President | President Casper Lind | President Emil Drax |
+| President | President Ruben Okafor | President Mira Tal |
 | Model | qwen3:4b-instruct-2507-q4_K_M | qwen3:4b-instruct-2507-q4_K_M |
-| Answers from the model | 25 | 26 |
-| Directives (rule-based fallbacks) | 14 (0) | 16 (0) |
-| Letters | 6 | 6 |
-| Addresses to the nation | 5 | 4 |
-| Postures chosen | hold ×14 | hold ×16 |
-| Letter intents | peace ×6 | threat ×6 |
-| Reinforcements at the end | 1471 | 1540 |
-| Enemies put down | 57 | 45 |
+| Answers from the model | 23 | 24 |
+| Directives (rule-based fallbacks) | 12 (1) | 11 (1) |
+| Letters | 9 | 11 |
+| Addresses to the nation | 3 | 3 |
+| Postures chosen | hold ×12 | hold ×10, advance ×1 |
+| Letter intents | ceasefire ×9 | demand ×11 |
+| Reinforcements at the end | 64 | 0 |
+| Enemies put down | 27 | 21 |
 
 **The pressure.** Each President's decisions are plotted against how many of their own soldiers had fallen by then.
 
 ![Deciding under mounting pressure](img/charts/pressure.svg)
 
-**What the deaths go back to.** President directive 93 (80%), Soldier initiative 23 (20%). "President directive" means the chain from the death leads, through the
+**What the deaths go back to.** President directive 50 (83%), Soldier initiative 10 (17%). "President directive" means the chain from the death leads, through the
 wound, the shot, the squad's order, the general's command and the staff plan, to a directive a President issued.
 "Soldier initiative" means the chain ends at a soldier or squad acting without a traced order.
 
 ![Where each death began](img/charts/roots.svg)
 
-**The single most consequential decision.** Crimson's directive at 1:54,
-a hold with rules of engagement *free*, led to 519 traced events and 9
+**The single most consequential decision.** Azure's directive at 3:36,
+a hold with rules of engagement *free*, led to 583 traced events and 7
 deaths.
 
 **Time to think.**
 
 | Model | Answers | Median | 90th percentile |
 |---|---|---|---|
-| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 1036 | 0.4 s | 0.6 s |
-| qwen3:4b-instruct-2507-q4_K_M | 51 | 9.6 s | 29.1 s |
+| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | 679 | 0.5 s | 0.8 s |
+| qwen3:4b-instruct-2507-q4_K_M | 47 | 7.2 s | 16.5 s |
 
 ![Thinking time under fire](img/charts/latency.svg)
 
