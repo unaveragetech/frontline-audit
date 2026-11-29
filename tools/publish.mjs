@@ -9,7 +9,7 @@
 // do not meet it are refused (--allow-mock lifts this, for local testing only).
 //
 // Each war names the sim source it ran on; that source is unpacked once per version into public/data/sim/<version>/.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
@@ -58,4 +58,6 @@ for (const c of candidates) if (c.id !== current.id && !archive.some((w) => w.id
 if (flag('all')) for (const c of candidates) if (c.id !== current.id && !archive.some((w) => w.id === c.id)) archive.push(publish(c));
 archive.sort((a, b) => String(b.recorded).localeCompare(String(a.recorded)));
 writeFileSync(idxFile, JSON.stringify({ published: new Date().toISOString(), current, archive }, null, 1));
+// Sim versions no published war uses any more are removed.
+{ const used = new Set([current, ...archive].map((w) => w.sim)); for (const d of readdirSync(join(OUT, 'sim'))) if (!used.has(d)) rmSync(join(OUT, 'sim', d), { recursive: true, force: true }); }
 console.log(`current war: ${current.id} (${current.title}, ${current.duration}, ${current.winnerText}) · archive: ${archive.length}`);
